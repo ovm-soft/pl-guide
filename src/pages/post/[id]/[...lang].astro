@@ -50,7 +50,8 @@ const jsonLd = {
     <a class="back" href={homePath(ui)}>{t("back")}</a>
     <main data-pagefind-body>
       <h1 data-pagefind-meta="title">{v.title}</h1>
-      <p class="meta"><time datetime={post.date}>{date}</time>{topicNames.length ? ` · ${topicNames.join(", ")}` : ""}</p>
+      <p class="meta"><time datetime={post.date}>{date}</time></p>
+      {topicNames.length > 0 && <div class="tags">{topicNames.map((n) => <span class="tag">{n}</span>)}</div>}
 
       {images.length > 0 && (
         <div class="gallery">

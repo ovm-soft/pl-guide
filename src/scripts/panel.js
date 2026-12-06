@@ -1,5 +1,5 @@
 // Side panel with a preview of the selected post: picture, excerpt in the chosen language, other languages, links.
-import { el, topicLabel } from "./util.js";
+import { el, topicLabel, colorFor, OTHER } from "./util.js";
 
 export function createPanel(host, { base, t, langInfo }) {
   host.classList.add("panel");
@@ -35,8 +35,10 @@ export function createPanel(host, { base, t, langInfo }) {
       el(
         "div",
         { class: "body" },
-        el("p", { class: "meta", text: `${p.d}${p.c.length ? " · " + p.c.map(topicLabel).join(", ") : ""}` }),
+        el("p", { class: "meta", text: p.d }),
         el("h2", { text: v.t }),
+        // categories as coloured tags, like on the cards
+        el("div", { class: "tags" }, (p.c.length ? p.c : [OTHER]).map((c) => el("span", { class: "tag" }, el("i", { class: "dot", style: `background:${colorFor(c)}` }), c === OTHER ? t("other") : topicLabel(c)))),
         rest && rest !== v.t ? el("p", { class: "excerpt", text: v.x.length > v.t.length && v.x.startsWith(lead) ? "…" + rest : rest }) : null,
         langs,
         el("div", { class: "actions" }, el("a", { class: "btn primary", href: v.u, target: "_blank", rel: "noopener", text: t(v.mo ? "readMore" : "openThreads") }), el("a", { class: "btn", href: detailsUrl, text: t("details") }))
