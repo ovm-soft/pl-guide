@@ -1,0 +1,88 @@
+// Masonry grid: every post is a card at its natural picture proportions, newest first.
+// Cards are put into the shortest column. Long lists are added in batches while you scroll.
+import { el, trunc, colorFor, OTHER } from "./util.js";
+
+const BATCH = 90;
+const MIN_COL = 210; // px, narrowest column
+const GAP = 12;
+
+export function createMasonry(host, { base, t, langInfo, onSelect }) {
+  host.classList.add("masonry");
+  const cols = el("div", { class: "cols" });
+  const sentinel = el("div", { class: "sentinel", "aria-hidden": "true" });
+  const empty = el("p", { class: "empty", text: t("noResults"), hidden: true });
+  host.append(empty, cols, sentinel);
+
+  let list = [];
+  let shown = 0;
+  let colEls = [];
+  let heights = [];
+  let colW = 220;
+
+  const kindLabel = { i: t("photo"), v: t("video"), c: t("gallery"), t: t("text") };
+
+  function card(p) {
+    const topics = p.c.length ? p.c : [OTHER];
+    const flags = p.L.filter((l) => l !== "pl");
+    const media = p.th
+      ? el("span", { class: "media", style: `aspect-ratio: 1 / ${p.r || 1}` }, el("img", { src: base + p.th, alt: "", loading: "lazy", decoding: "async" }), p.m === "v" ? el("i", { class: "badge play", text: "▶" }) : p.m === "c" ? el("i", { class: "badge multi", text: "❐" }) : null)
+      : el("span", { class: "snippet", text: trunc(p.x || p.t, 190) });
+    const meta = el(
+      "span",
+      { class: "meta" },
+      topics.slice(0, 2).map((topic) => el("span", { class: "tag" }, el("i", { class: "dot", style: `background:${colorFor(topic)}` }), el("span", { class: "tname", text: topic === OTHER ? t("other") : topic }))),
+      topics.length > 2 ? el("span", { class: "more", title: topics.slice(2).join(", "), text: "+" + (topics.length - 2) }) : null,
+      el("span", { class: "date", text: p.d.slice(0, 10) }),
+      flags.length ? el("span", { class: "flags", title: flags.map((l) => langInfo.get(l)?.name || l).join(", ") }, flags.map((l) => el("b", { text: langInfo.get(l)?.flag || l }))) : null
+    );
+    return el("button", { type: "button", class: "mcard" + (p.th ? "" : " textcard"), title: p.t, onclick: () => onSelect(p) }, media, p.th ? el("span", { class: "cap", text: p.t }) : el("span", { class: "cap strong", text: p.t }), meta);
+  }
+
+  // rough card height (px) used to pick the shortest column; real heights follow from the layout
+  const guess = (p) => (p.th ? colW * (p.r || 1) + 64 : 86 + Math.min(190, (p.x || p.t).length) * 0.62);
+
+  function layout() {
+    const w = cols.clientWidth;
+    const n = Math.max(2, Math.floor((w + GAP) / (MIN_COL + GAP)));
+    colW = (w - GAP * (n - 1)) / n;
+    if (n === colEls.length) return false;
+    colEls = Array.from({ length: n }, () => el("div", { class: "col" }));
+    heights = new Array(n).fill(0);
+    cols.replaceChildren(...colEls);
+    shown = 0;
+    return true;
+  }
+
+  function more() {
+    const next = list.slice(shown, shown + BATCH);
+    for (const p of next) {
+      let c = 0;
+      for (let i = 1; i < heights.length; i++) if (heights[i] < heights[c]) c = i;
+      colEls[c].append(card(p));
+      heights[c] += guess(p) + GAP;
+    }
+    shown += next.length;
+  }
+
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting) && shown < list.length) more();
+  }, { root: host, rootMargin: "900px 0px" });
+  io.observe(sentinel);
+
+  const ro = new ResizeObserver(() => {
+    if (host.hidden || !host.clientWidth) return;
+    if (layout()) while (shown < Math.min(list.length, BATCH)) more();
+  });
+  ro.observe(host);
+
+  return {
+    render(posts) {
+      list = posts;
+      empty.hidden = posts.length > 0;
+      colEls = [];
+      layout();
+      host.scrollTop = 0;
+      more();
+    },
+  };
+}
