@@ -1,0 +1,70 @@
+---
+// One static page per post. Pagefind indexes these pages (see data-pagefind-body),
+// including every translation and thread part, which is what makes the search work.
+import Base from "../../layouts/Base.astro";
+import posts from "../../data/posts.json";
+import meta from "../../data/meta.json";
+import site from "../../../config/site.json";
+import { t, uiLang } from "../../i18n.js";
+
+export function getStaticPaths() {
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const raw = import.meta.env.BASE_URL;
+const base = raw.endsWith("/") ? raw : raw + "/";
+const langs = new Map(meta.languages.map((l) => [l.code, l]));
+const flagOf = (code) => langs.get(code)?.flag ?? "";
+const date = new Date(post.timestamp).toLocaleDateString(uiLang, { year: "numeric", month: "long", day: "numeric" });
+---
+
+<Base title={`${post.title} – ${site.title}`} description={post.text.slice(0, 160)}>
+  <div class="page">
+    <a class="back" href={base}>{t("back")}</a>
+    <main data-pagefind-body>
+      <h1 data-pagefind-meta="title">{post.title}</h1>
+      <p class="meta">{date}{post.topics?.length ? ` · ${post.topics.join(", ")}` : ""}</p>
+
+      {post.images.length > 0 && (
+        <div class="gallery">
+          {post.images.map((img) => (
+            <img src={base + img.thumb} alt={post.alt} loading="lazy" />
+          ))}
+        </div>
+      )}
+
+      <p class="text">{flagOf(post.lang)} {post.text}</p>
+
+      {post.translations.map((tr) => (
+        <section class="version">
+          <h2><span>{tr.flag || flagOf(tr.lang)}</span> {langs.get(tr.lang)?.name ?? tr.lang}</h2>
+          <p>{tr.text}</p>
+          <a href={tr.permalink} rel="noopener">{t("openThreads")}</a>
+        </section>
+      ))}
+
+      {post.parts.map((part) => (
+        <section class="part">
+          <h2>{t("threadParts")}</h2>
+          {part.images.map((img) => (
+            <div class="gallery"><img src={base + img.thumb} alt={part.alt} loading="lazy" /></div>
+          ))}
+          <p class="text">{part.text}</p>
+          {part.translations.map((tr) => (
+            <section class="version">
+              <h2><span>{tr.flag || flagOf(tr.lang)}</span> {langs.get(tr.lang)?.name ?? tr.lang}</h2>
+              <p>{tr.text}</p>
+            </section>
+          ))}
+          <a href={part.permalink} rel="noopener">{t("openThreads")}</a>
+        </section>
+      ))}
+    </main>
+
+    <div class="actions">
+      <a class="btn primary" href={post.permalink} rel="noopener">{t(post.more ? "readMore" : "openThreads")}</a>
+      <a class="btn" href={base}>{t("back")}</a>
+    </div>
+  </div>
+</Base>

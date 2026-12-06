@@ -1,0 +1,32 @@
+{
+  "name": "threads-map",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Masonry map of a Threads account: image thumbnails, filter chips (topic, type, year, language), search.",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "fetch:all": "node scripts/py.mjs fetch_all.py",
+    "fetch:new": "node scripts/py.mjs fetch_new.py",
+    "images": "node scripts/py.mjs download_images.py",
+    "data": "node scripts/build-data.mjs",
+    "list": "node scripts/list-posts.mjs",
+    "update": "npm run fetch:new && npm run images && npm run data",
+    "first-run": "npm run fetch:all && npm run images && npm run data",
+    "token:refresh": "node scripts/py.mjs refresh_token.py",
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "demo": "node scripts/make-demo-data.mjs && node scripts/build-data.mjs",
+    "clean": "node scripts/clean.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "astro": "^5.0.0"
+  },
+  "devDependencies": {
+    "pagefind": "^1.3.0"
+  }
+}

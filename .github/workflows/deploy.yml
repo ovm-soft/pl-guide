@@ -1,0 +1,68 @@
+name: Deploy site
+
+# Builds the site from the data that is committed in the repository
+# (src/data, public/media) and publishes it with GitHub Pages.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      # https://<owner>.github.io/<repo>/ unless this is a <owner>.github.io repository
+      # or you set the repository variables SITE_URL (and BASE_PATH) for a custom domain.
+      - name: Work out site URL and base path
+        env:
+          CUSTOM_SITE: ${{ vars.SITE_URL }}
+          CUSTOM_BASE: ${{ vars.BASE_PATH }}
+        run: |
+          REPO="${GITHUB_REPOSITORY#*/}"
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          if [ -n "$CUSTOM_SITE" ]; then
+            echo "SITE_URL=$CUSTOM_SITE" >> "$GITHUB_ENV"
+            echo "BASE_PATH=${CUSTOM_BASE:-/}" >> "$GITHUB_ENV"
+          elif [ "${REPO,,}" = "$OWNER.github.io" ]; then
+            echo "SITE_URL=https://$OWNER.github.io" >> "$GITHUB_ENV"
+            echo "BASE_PATH=/" >> "$GITHUB_ENV"
+          else
+            echo "SITE_URL=https://$OWNER.github.io" >> "$GITHUB_ENV"
+            echo "BASE_PATH=/$REPO" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build (Astro + Pagefind search index)
+        run: npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

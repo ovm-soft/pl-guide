@@ -1,0 +1,2 @@
+# Only needed for download_images.py (thumbnails). The API scripts use the standard library.
+Pillow>=10.0

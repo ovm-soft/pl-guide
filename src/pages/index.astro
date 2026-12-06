@@ -1,0 +1,17 @@
+---
+import Base from "../layouts/Base.astro";
+import site from "../../config/site.json";
+
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title={site.title} description={site.description}>
+  <!-- The interface is built in the browser by src/scripts/app.js -->
+  <div id="app" data-base={base}></div>
+  <noscript>
+    <p style="padding:20px">This page needs JavaScript. Open <a href={site.profileUrl}>{site.profileUrl}</a> to read the posts.</p>
+  </noscript>
+  <script>
+    import "../scripts/app.js";
+  </script>
+</Base>

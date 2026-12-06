@@ -1,0 +1,15 @@
+{
+  "title": "PL Guide – przegląd postów",
+  "description": "Wszystkie posty z Threads w jednym miejscu: miniatury, filtry tematu, typu, roku i języka, wyszukiwarka.",
+  "username": "pl.guide",
+  "profileUrl": "https://www.threads.com/@pl.guide",
+  "uiLang": "pl",
+  "titles": {
+    "en": "PL Guide – post overview",
+    "uk": "PL Guide – огляд дописів",
+    "de": "PL Guide – Beitragsübersicht",
+    "fr": "PL Guide – aperçu des posts"
+  },
+  "thumbWidth": 200,
+  "excerptChars": 150
+}

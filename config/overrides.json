@@ -1,0 +1,6 @@
+{
+  "_help": "Manual fixes. topics: post id -> category name or a list of names. languages: post or reply id -> language code. hidden: list of post ids that should not appear on the site. (Categories by shortcode are easier: see categories.json.)",
+  "topics": {},
+  "languages": {},
+  "hidden": []
+}

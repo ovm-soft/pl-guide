@@ -1,0 +1,301 @@
+// Offline test of the whole data pipeline against a fake Threads API.
+//   npm test
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import http from "node:http";
+import { spawn } from "node:child_process";
+import { mkdtemp, cp, readFile, writeFile, mkdir, access, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const PROJECT = resolve(HERE, "..");
+const TOKEN = "THAA_SECRET_TOKEN_0123456789abcdef";
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==", "base64");
+
+let server, port, root;
+const posts = [];
+const replies = [];
+const media = {};
+const T = (min) => new Date(Date.UTC(2026, 0, 1, 10, min)).toISOString().replace(/\.\d+Z$/, "+0000");
+
+function seed() {
+  const img = (id) => `http://127.0.0.1:${port}/img/${id}.png`;
+  posts.push(
+    { id: "p3", media_type: "TEXT_POST", text: "Trzeci post o historii", timestamp: T(30), permalink: "https://www.threads.com/@t/post/C", username: "t" },
+    { id: "p2", media_type: "CAROUSEL_ALBUM", text: "Galeria\nz dwoma zdjęciami", timestamp: T(20), permalink: "https://www.threads.com/@t/post/B", username: "t", topic_tag: "Podróże", children: ["c1", "c2"] },
+    { id: "p1", media_type: "IMAGE", media_url: img("p1"), text: "Pierwszy post ze zdjęciem", timestamp: T(10), permalink: "https://www.threads.com/@t/post/A", username: "t" },
+    { id: "rp", media_type: "REPOST_FACADE", timestamp: T(5), username: "t" }
+  );
+  media.c1 = { id: "c1", media_type: "IMAGE", media_url: img("c1") };
+  media.c2 = { id: "c2", media_type: "IMAGE", media_url: img("c2") };
+  replies.push(
+    { id: "r7", media_type: "TEXT_POST", text: "Odpowiedź komuś w komentarzach", timestamp: T(16), root_post: { id: "p1" }, replied_to: { id: "someone-elses-comment" } },
+    { id: "r6", media_type: "TEXT_POST", text: "🇬🇧 reply under a foreign post", timestamp: T(15), root_post: { id: "foreign" }, replied_to: { id: "foreign" } },
+    { id: "r5", media_type: "TEXT_POST", text: "🇩🇪 Deutsch für Teil zwei", timestamp: T(44), root_post: { id: "p3" }, replied_to: { id: "r4" }, permalink: "https://x/r5" },
+    { id: "r4", media_type: "TEXT_POST", text: "Ciąg dalszy wątku", timestamp: T(40), root_post: { id: "p3" }, replied_to: { id: "p3" }, permalink: "https://x/r4" },
+    { id: "r3", media_type: "TEXT_POST", text: "second paragraph of the English version", timestamp: T(14), root_post: { id: "p1" }, replied_to: { id: "r1" } },
+    { id: "r2", media_type: "TEXT_POST", text: "🇺🇦 Український переклад", timestamp: T(12), root_post: { id: "p1" }, replied_to: { id: "p1" }, permalink: "https://x/r2" },
+    { id: "r1", media_type: "TEXT_POST", text: "🇬🇧 English version", timestamp: T(11), root_post: { id: "p1" }, replied_to: { id: "p1" }, permalink: "https://x/r1" }
+  );
+}
+
+function listHandler(all, url, res) {
+  const fields = url.searchParams.get("fields") || "";
+  if (fields.includes("children{")) {
+    res.writeHead(400, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ error: { message: "Tried accessing nonexisting field (children)", code: 100 } }));
+  }
+  const after = Number(url.searchParams.get("after") || 0);
+  const size = 2; // tiny pages to exercise pagination
+  const slice = all.slice(after, after + size).map((x) => (x.children ? { ...x, children: { data: x.children.map((id) => ({ id })) } } : x));
+  const body = { data: slice };
+  if (after + size < all.length) {
+    const next = new URL(url);
+    next.searchParams.set("after", String(after + size));
+    body.paging = { next: next.toString() };
+  }
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(JSON.stringify(body));
+}
+
+function handle(req, res) {
+  const url = new URL(req.url, `http://127.0.0.1:${port}`);
+  if (url.pathname.startsWith("/img/")) {
+    res.writeHead(200, { "content-type": "image/png" });
+    return res.end(PNG);
+  }
+  if (url.searchParams.get("access_token") !== TOKEN) {
+    res.writeHead(401, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ error: { message: `Invalid OAuth access token. access_token=${url.searchParams.get("access_token")}`, code: 190 } }));
+  }
+  if (url.pathname === "/refresh_access_token") {
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ access_token: TOKEN, token_type: "bearer", expires_in: 5183944 }));
+  }
+  if (url.pathname === "/v1.0/me/threads") return listHandler(posts, url, res);
+  if (url.pathname === "/v1.0/me/replies") return listHandler(replies, url, res);
+  const m = /^\/v1\.0\/([^/]+)$/.exec(url.pathname);
+  if (m && media[m[1]]) {
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end(JSON.stringify(media[m[1]]));
+  }
+  res.writeHead(404, { "content-type": "application/json" });
+  res.end(JSON.stringify({ error: { message: "not found" } }));
+}
+
+// fetch scripts are Python (*.py), the rest is Node (*.mjs)
+function node(script, args = [], token = TOKEN) {
+  return new Promise((done) => {
+    const cmd = script.endsWith(".py") ? [join(PROJECT, "scripts", "py.mjs"), script] : [join(PROJECT, "scripts", script)];
+    const child = spawn(process.execPath, [...cmd, ...args], {
+      env: { ...process.env, PROJECT_ROOT: root, THREADS_API_BASE: `http://127.0.0.1:${port}/v1.0`, THREADS_TOKEN: token },
+    });
+    let out = "";
+    child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", (d) => (out += d));
+    child.on("close", (code) => done({ code, out }));
+  });
+}
+
+const json = async (rel) => JSON.parse(await readFile(join(root, rel), "utf8"));
+const exists = (rel) => access(join(root, rel)).then(() => true, () => false);
+
+before(async () => {
+  server = http.createServer(handle);
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  port = server.address().port;
+  seed();
+  root = await mkdtemp(join(tmpdir(), "threads-map-test-"));
+  await cp(join(PROJECT, "config"), join(root, "config"), { recursive: true });
+});
+
+after(async () => {
+  server.close();
+  await rm(root, { recursive: true, force: true });
+});
+
+test("fetch:all pages through posts and replies and resolves carousel children", async () => {
+  const r = await node("fetch_all.py");
+  assert.equal(r.code, 0, r.out);
+  const rawPosts = await json("data/raw/posts.json");
+  const rawReplies = await json("data/raw/replies.json");
+  assert.equal(rawPosts.length, 4);
+  assert.equal(rawReplies.length, 7);
+  assert.deepEqual(rawPosts.map((p) => p.id), ["p3", "p2", "p1", "rp"]); // newest first
+  const carousel = rawPosts.find((p) => p.id === "p2");
+  assert.equal(carousel.children.length, 2);
+  assert.match(carousel.children[0].media_url, /\/img\/c1\.png$/);
+});
+
+test("download-images saves every image once and skips them next time", async () => {
+  const r = await node("download_images.py");
+  assert.equal(r.code, 0, r.out);
+  const manifest = await json("data/media-manifest.json");
+  assert.deepEqual(Object.keys(manifest).sort(), ["c1", "c2", "p1"]);
+  for (const id of Object.keys(manifest)) assert.ok(await exists("public/" + manifest[id].thumb), id);
+  const again = await node("download_images.py");
+  assert.match(again.out, /0 to do/);
+});
+
+test("only small thumbnails are kept: old large thumbnails shrink, media/f is removed, original links leave data/raw", async () => {
+  const py = (code) => new Promise((done) => {
+    const c = spawn("python3", ["-c", code]);
+    let out = "";
+    c.stdout.on("data", (d) => (out += d));
+    c.stderr.on("data", (d) => (out += d));
+    c.on("close", () => done(out.trim()));
+  });
+  const t = join(root, "public", "media", "t", "legacy.webp");
+  const f = join(root, "public", "media", "f");
+  await mkdir(f, { recursive: true });
+  await py(`from PIL import Image; im=Image.new("RGB",(480,480),(200,50,50)); im.save(r"${t}"); im.save(r"${join(f, "legacy.webp")}")`);
+  const manifest = await json("data/media-manifest.json");
+  manifest.legacy = { thumb: "media/t/legacy.webp", full: "media/f/legacy.webp", w: 1400, h: 1400 };
+  await writeFile(join(root, "data", "media-manifest.json"), JSON.stringify(manifest));
+  const r = await node("download_images.py");
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /Shrunk 1 existing thumbnails to 200 px/);
+  assert.equal(await exists("public/media/f"), false);
+  assert.equal(await py(`from PIL import Image; print(Image.open(r"${t}").size)`), "(200, 200)");
+  const after = await json("data/media-manifest.json");
+  assert.equal(after.legacy.full, undefined);
+  assert.ok(!JSON.stringify(await json("data/raw/posts.json")).includes("media_url"), "links to originals still in data/raw");
+});
+
+test("build-data attaches translations, thread parts and ignores foreign replies", async () => {
+  const r = await node("build-data.mjs");
+  assert.equal(r.code, 0, r.out);
+  const out = await json("src/data/posts.json");
+  assert.equal(out.length, 3); // repost skipped
+  const p1 = out.find((p) => p.id === "p1");
+  assert.deepEqual(p1.langs.sort(), ["en", "pl", "uk"]);
+  const en = p1.translations.find((t) => t.lang === "en");
+  assert.equal(en.text, "English version\n\nsecond paragraph of the English version"); // flag stripped, continuation merged
+  assert.equal(en.flag, "🇬🇧");
+  const p3 = out.find((p) => p.id === "p3");
+  assert.equal(p3.parts.length, 1);
+  assert.equal(p3.parts[0].translations[0].lang, "de");
+  assert.deepEqual(p3.langs.sort(), ["de", "pl"]);
+  const p2 = out.find((p) => p.id === "p2");
+  assert.equal(p2.topic, "Podróże");
+  assert.equal(p2.images.length, 2);
+  assert.equal(p2.title, "Galeria");
+  assert.ok(p1.thumb && p1.thumb.startsWith("media/"));
+  // reply under a foreign post and the answer to a comment must not show up anywhere
+  assert.ok(!JSON.stringify(out).includes("foreign post"));
+  assert.ok(!JSON.stringify(out).includes("w komentarzach"));
+  const meta = await json("src/data/meta.json");
+  assert.equal(meta.total, 3);
+  assert.equal(meta.languages[0].code, "pl");
+  const index = await json("src/data/index.json");
+  assert.equal(index.length, 3);
+  assert.ok(index[0].s.length > 0);
+});
+
+test("fetch:new only adds what is new", async () => {
+  const none = await node("fetch_new.py");
+  assert.equal(none.code, 0, none.out);
+  assert.match(none.out, /Nothing new/);
+
+  posts.unshift({ id: "p4", media_type: "TEXT_POST", text: "Nowy post", timestamp: T(50), permalink: "https://x/p4", username: "t" });
+  replies.unshift({ id: "r8", media_type: "TEXT_POST", text: "🇫🇷 Version française", timestamp: T(51), root_post: { id: "p4" }, replied_to: { id: "p4" } });
+  const r = await node("fetch_new.py");
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /posts: 1 new, 5 total/);
+  assert.match(r.out, /replies: 1 new, 8 total/);
+  await node("build-data.mjs");
+  const out = await json("src/data/posts.json");
+  assert.equal(out[0].id, "p4");
+  assert.deepEqual(out[0].langs.sort(), ["fr", "pl"]);
+});
+
+test("only excerpts are published: long texts are cut, the full text appears in no file under src/data", async () => {
+  const cfg = join(root, "config", "site.json");
+  const before = await readFile(cfg, "utf8");
+  await writeFile(cfg, JSON.stringify({ ...JSON.parse(before), excerptChars: 25 }));
+  const r = await node("build-data.mjs");
+  await writeFile(cfg, before);
+  assert.equal(r.code, 0, r.out);
+  const out = await json("src/data/posts.json");
+  const p1 = out.find((p) => p.id === "p1");
+  const en = p1.translations.find((t) => t.lang === "en");
+  assert.ok(en.text.length <= 26 && en.text.endsWith("…"), en.text);
+  assert.equal(p1.more, true);
+  assert.equal(out.find((p) => p.id === "p3").more, false); // short enough: nothing cut
+  for (const file of ["posts.json", "index.json", "meta.json"]) {
+    const raw = await readFile(join(root, "src", "data", file), "utf8");
+    assert.ok(!raw.includes("second paragraph of the English"), file + " contains a full text");
+  }
+  const index = await json("src/data/index.json");
+  assert.equal(index.find((p) => p.id === "p1").mo, true);
+  assert.ok(index.every((p) => p.x.length <= 26));
+  await node("build-data.mjs"); // normal config again
+});
+
+test("categories by shortcode: several per post, shortcode beats topic tag, links accepted, unknown codes reported", async () => {
+  const cfg = join(root, "config", "categories.json");
+  const before = await readFile(cfg, "utf8");
+  await writeFile(cfg, JSON.stringify({ shortcodes: { Food: ["A", "https://www.threads.com/@t/post/B"], Travel: ["A"], Ghost: ["NOPE"] }, rules: { History: ["historii"] } }));
+  const r = await node("build-data.mjs");
+  await writeFile(cfg, before);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /match no post: NOPE/);
+  const out = await json("src/data/posts.json");
+  assert.deepEqual(out.find((p) => p.id === "p1").topics, ["Food", "Travel"]);
+  assert.deepEqual(out.find((p) => p.id === "p2").topics, ["Food"]); // shortcode wins over the topic tag "Podróże"
+  assert.deepEqual(out.find((p) => p.id === "p3").topics, ["History"]); // keyword rule
+  const index = await json("src/data/index.json");
+  assert.deepEqual(index.find((p) => p.id === "p1").c, ["Food", "Travel"]);
+  const meta = await json("src/data/meta.json");
+  assert.equal(meta.topics.find((x) => x.name === "Food").count, 2);
+  await node("build-data.mjs"); // back to the normal config for the tests below
+});
+
+test("the token file is read from one folder above the project, a local .env is ignored", async () => {
+  const parent = await mkdtemp(join(tmpdir(), "threads-env-"));
+  const proj = join(parent, "proj");
+  await mkdir(proj);
+  await writeFile(join(parent, ".env"), `THREADS_TOKEN=${TOKEN}\n`);
+  const run = (extra = {}) => new Promise((done) => {
+    const child = spawn(process.execPath, [join(PROJECT, "scripts", "py.mjs"), "refresh_token.py"], {
+      env: { ...process.env, PROJECT_ROOT: proj, THREADS_API_BASE: `http://127.0.0.1:${port}/v1.0`, THREADS_TOKEN: "", ...extra },
+    });
+    let out = "";
+    child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", (d) => (out += d));
+    child.on("close", (code) => done({ code, out }));
+  });
+  const ok = await run();
+  assert.equal(ok.code, 0, ok.out);
+  assert.match(ok.out, /valid for about 60 more days/);
+  await rm(join(parent, ".env"));
+  await writeFile(join(proj, ".env"), `THREADS_TOKEN=${TOKEN}\n`);
+  const local = await run();
+  assert.notEqual(local.code, 0);
+  assert.match(local.out, /ignored on purpose/);
+  assert.match(local.out, /THREADS_TOKEN is not set/);
+  await rm(parent, { recursive: true, force: true });
+});
+
+test("a wrong token fails clearly and never prints the token", async () => {
+  const bad = "THAA_WRONG_TOKEN_abcdefghijklmnopqrstuvwxyz";
+  const r = await node("fetch_all.py", [], bad);
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /API 401/);
+  assert.ok(!r.out.includes(bad), "token leaked in output");
+});
+
+test("missing token gives a helpful message", async () => {
+  const r = await node("fetch_new.py", [], "");
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /THREADS_TOKEN is not set/);
+});
+
+test("token:refresh reports the remaining days and keeps the secret out of the output", async () => {
+  const r = await node("refresh_token.py");
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /valid for about 60 more days/);
+  assert.ok(!r.out.includes(TOKEN));
+});

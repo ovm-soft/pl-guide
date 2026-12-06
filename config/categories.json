@@ -1,0 +1,14 @@
+{
+  "_help": "Categories of a post (a post can be in several). Order of precedence: overrides.json (by post id) > shortcodes > the Threads topic tag > keyword rules (every rule that matches). 'shortcodes': category name -> list of post shortcodes or full post links (the shortcode is the last part of the post link, e.g. https://www.threads.com/@name/post/C1aBcDeF -> C1aBcDeF). 'rules': category name -> keywords (case and accent insensitive, matched in the Polish text). Run `npm run list` to see every post with its shortcode and categories.",
+  "_example_shortcodes": {
+    "Przykładowa kategoria": [
+      "C1aBcDeFgHi",
+      "https://www.threads.com/@pl.guide/post/C2jKlMnOpQr"
+    ],
+    "Druga kategoria": [
+      "C1aBcDeFgHi"
+    ]
+  },
+  "shortcodes": {},
+  "rules": {}
+}
