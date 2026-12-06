@@ -1,35 +1,35 @@
 {
  "username": "pl.guide",
- "generatedAt": "2026-12-06T18:31:04.475Z",
- "total": 31,
+ "generatedAt": "2026-12-06T18:43:28.427Z",
+ "total": 32,
  "languages": [
   {
    "code": "pl",
-   "count": 27,
+   "count": 28,
    "flag": "🇵🇱",
    "name": "Polski"
   },
   {
    "code": "uk",
-   "count": 27,
+   "count": 28,
    "flag": "🇺🇦",
    "name": "Українська"
   },
   {
    "code": "en",
-   "count": 26,
+   "count": 27,
    "flag": "🇬🇧",
    "name": "English"
   },
   {
    "code": "fr",
-   "count": 23,
+   "count": 24,
    "flag": "🇫🇷",
    "name": "Français"
   },
   {
    "code": "de",
-   "count": 21,
+   "count": 22,
    "flag": "🇩🇪",
    "name": "Deutsch"
   },
@@ -130,6 +130,17 @@
    }
   },
   {
+   "name": "About the channel",
+   "count": 2,
+   "names": {
+    "pl": "O kanale",
+    "uk": "Про канал",
+    "de": "Über den Kanal",
+    "fr": "À propos de la chaîne",
+    "en": "About the channel"
+   }
+  },
+  {
    "name": "Transport",
    "count": 2,
    "names": {
@@ -160,17 +171,6 @@
     "de": "Polnische Sprache",
     "fr": "Langue polonaise",
     "en": "Polish language"
-   }
-  },
-  {
-   "name": "About the channel",
-   "count": 1,
-   "names": {
-    "pl": "O kanale",
-    "uk": "Про канал",
-    "de": "Über den Kanal",
-    "fr": "À propos de la chaîne",
-    "en": "About the channel"
    }
   }
  ],
