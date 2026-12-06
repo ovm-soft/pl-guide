@@ -17,7 +17,7 @@
     "first-run": "npm run fetch:all && npm run images && npm run data",
     "token:refresh": "node scripts/py.mjs refresh_token.py",
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build && pagefind --site dist --force-language pl",
     "preview": "astro preview",
     "demo": "node scripts/make-demo-data.mjs && node scripts/build-data.mjs",
     "clean": "node scripts/clean.mjs",

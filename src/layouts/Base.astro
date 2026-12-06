@@ -1,22 +1,54 @@
 ---
+// Page shell with everything search engines look at: language, canonical address, hreflang alternates,
+// Open Graph / Twitter cards and structured data. Absolute addresses need SITE_URL (the deploy workflow sets it).
 import "../styles/global.css";
-import { uiLang } from "../i18n.js";
+import site from "../../config/site.json";
+import { abs } from "../lib/seo.js";
+import { BASE } from "../base.js";
 
+interface Alt { lang: string; path: string }
 interface Props {
   title: string;
   description?: string;
+  lang: string;
+  canonical?: string;
+  alternates?: Alt[];
+  xDefault?: string;
+  image?: string;
+  ogType?: string;
+  jsonLd?: object | null;
 }
-const { title, description = "" } = Astro.props;
+const { title, description = "", lang, canonical = "", alternates = [], xDefault = "", image = "", ogType = "website", jsonLd = null } = Astro.props;
+const A = (p: string) => abs(Astro.site, p);
+const theme = site.defaultTheme || "auto";
+const themeScript = `try{var t=localStorage.getItem("theme")||${JSON.stringify(theme)};if(t&&t!=="auto")document.documentElement.dataset.theme=t}catch(e){}`;
 ---
 
 <!doctype html>
-<html lang={uiLang}>
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     <meta name="color-scheme" content="light dark" />
+    <script is:inline set:html={themeScript}></script>
+    {canonical && A(canonical) && <link rel="canonical" href={A(canonical)} />}
+    {Astro.site && alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={A(a.path)} />)}
+    {Astro.site && xDefault && <link rel="alternate" hreflang="x-default" href={A(xDefault)} />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:locale" content={lang} />
+    {Astro.site && alternates.filter((a) => a.lang !== lang).map((a) => <meta property="og:locale:alternate" content={a.lang} />)}
+    {canonical && A(canonical) && <meta property="og:url" content={A(canonical)} />}
+    {image && A(image) && <meta property="og:image" content={A(image)} />}
+    <meta name="twitter:card" content={image && A(image) ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={title} />
+    {description && <meta name="twitter:description" content={description} />}
+    {Astro.site && <link rel="sitemap" href={A(BASE + "sitemap.xml")} />}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
     <slot />

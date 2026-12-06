@@ -20,7 +20,7 @@ const GROUPS = [
   { id: "topic", label: t("topic"), values: () => meta.topics.map((x) => x.name || OTHER).sort((a, b) => (a === OTHER) - (b === OTHER)), of: (p) => (p.c.length ? p.c : [OTHER]), name: (v) => (v === OTHER ? t("other") : v), color: (v) => colorFor(v) },
   { id: "type", label: t("type"), values: () => KINDS, of: (p) => [p.m || "t"], name: (v) => kindName[v] },
   { id: "year", label: t("year"), values: () => meta.years.map(String), of: (p) => [String(p.y)], name: (v) => v },
-  { id: "lang", single: true, label: t("languages"), values: () => meta.languages.map((l) => l.code), of: (p) => p.L, name: (v) => langInfo.get(v)?.name || v, flag: (v) => langInfo.get(v)?.flag },
+  { id: "lang", single: true, label: t("postLanguage"), values: () => meta.languages.map((l) => l.code), of: (p) => p.L, name: (v) => langInfo.get(v)?.name || v, flag: (v) => langInfo.get(v)?.flag },
 ];
 
 const params = new URLSearchParams(location.search);
@@ -53,13 +53,22 @@ toggle.addEventListener("click", () => setOpen(!header.classList.contains("open"
 const title = site.titles?.[uiLang] || site.title;
 document.title = title;
 const uiSelect = el("select", { class: "uilang", id: "uilang", "aria-label": t("uiLanguage"), title: t("uiLanguage") }, Object.entries(uiLangs).map(([code, name]) => el("option", { value: code, text: name })));
+const THEMES = ["auto", "light", "dark", "sepia", "ocean", "forest"];
+const themeNow = () => { try { return localStorage.getItem("theme") || site.defaultTheme || "auto"; } catch { return "auto"; } };
+const themeSelect = el("select", { class: "uilang", id: "theme", "aria-label": t("theme"), title: t("theme") }, THEMES.map((n) => el("option", { value: n, text: t("theme" + n[0].toUpperCase() + n.slice(1)) })));
+themeSelect.value = THEMES.includes(themeNow()) ? themeNow() : "auto";
+themeSelect.addEventListener("change", () => {
+  const v = themeSelect.value;
+  if (v === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v;
+  try { localStorage.setItem("theme", v); } catch { /* storage blocked: lasts until reload */ }
+});
 uiSelect.value = uiLang;
 uiSelect.addEventListener("change", () => setUiLang(uiSelect.value));
 const updated = meta.generatedAt ? new Date(meta.generatedAt).toLocaleDateString(uiLang) : "";
 const header = el(
   "header",
   { class: "top" },
-  el("div", { class: "brand" }, el("div", { class: "btext" }, el("h1", { text: title }), el("p", { text: `${meta.total} · ${t("updated")} ${updated}` })), uiSelect),
+  el("div", { class: "brand" }, el("div", { class: "btext" }, el("h1", { text: title }), el("div", { class: "prefs" }, uiSelect, themeSelect, el("span", { class: "upd", text: `${meta.total} · ${t("updated")} ${updated}` }))) ),
   el("div", { class: "tools" }, el("div", { class: "search" }, input, toggle, count), filters)
 );
 const vGrid = el("div", { class: "view" });
@@ -95,6 +104,18 @@ function buildFilters() {
     for (const p of posts) if (matches(p, g)) for (const v of new Set(g.of(p))) counts.set(v, (counts.get(v) || 0) + 1);
     const sel = state.sel[g.id];
     const row = el("div", { class: "frow", role: "group", "aria-label": g.label }, el("span", { class: "flabel", text: g.label }));
+    if (g.single) {
+      // one value at a time: a dropdown instead of chips
+      const dd = el("select", { class: "langsel", "aria-label": g.label },
+        el("option", { value: "", text: t("allLanguages") }),
+        g.values().filter((v) => counts.get(v) || sel.has(v)).map((v) => el("option", { value: v, text: `${g.flag(v) || ""} ${g.name(v)} (${counts.get(v) || 0})` }))
+      );
+      dd.value = [...sel][0] || "";
+      dd.addEventListener("change", () => (sel.clear(), dd.value && sel.add(dd.value), refresh()));
+      row.append(dd);
+      scroll.append(row);
+      continue;
+    }
     const chips = el("div", { class: "fchips" });
     chips.append(
       el("button", { type: "button", class: "chip" + (sel.size ? "" : " on"), "aria-pressed": String(!sel.size), onclick: () => (sel.clear(), refresh()) }, el("span", { text: t("all") }))
@@ -107,9 +128,8 @@ function buildFilters() {
         el(
           "button",
           { type: "button", class: "chip" + (on ? " on" : "") + (n ? "" : " zero"), "aria-pressed": String(on), title: g.name(v), onclick: () => {
-              if (g.single) sel.clear(); // language: exactly one at a time
               if (!on) sel.add(v);
-              else if (!g.single) sel.delete(v);
+              else sel.delete(v);
               refresh();
             },
           },

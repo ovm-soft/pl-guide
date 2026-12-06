@@ -1,0 +1,83 @@
+---
+// One static page per post and language: /post/<id>/ is the post as written, /post/<id>/<lang>/ a translation.
+// Each page has its own language, canonical address and hreflang links to the other versions.
+import Base from "../../../layouts/Base.astro";
+import posts from "../../../data/posts.json";
+import meta from "../../../data/meta.json";
+import site from "../../../../config/site.json";
+import { makeT, hasUi, defaultUi } from "../../../i18n.js";
+import { BASE } from "../../../base.js";
+import { homePath, postPath } from "../../../lib/seo.js";
+
+export function getStaticPaths() {
+  return posts.flatMap((post, i) =>
+    post.versions.map((v, n) => ({ params: { id: post.id, lang: n === 0 ? undefined : v.lang }, props: { post, ver: n } }))
+  );
+}
+
+const { post, ver } = Astro.props;
+const v = post.versions[ver];
+const base = BASE;
+const ui = hasUi(v.lang) ? v.lang : defaultUi; // interface texts in the page language when available
+const t = makeT(ui);
+const langs = new Map(meta.languages.map((l) => [l.code, l]));
+const flagOf = (code) => langs.get(code)?.flag ?? "";
+const nameOf = (code) => langs.get(code)?.name ?? code;
+const date = new Date(post.timestamp).toLocaleDateString(v.lang, { year: "numeric", month: "long", day: "numeric" });
+const images = v.images.length ? v.images : post.images; // a translation can have its own picture
+const path = postPath(post, v.lang);
+const alternates = post.versions.map((x) => ({ lang: x.lang, path: postPath(post, x.lang) }));
+const title = `${v.title} – ${site.titles?.[ui] || site.title}`;
+const description = v.text.replace(/\s+/g, " ").slice(0, 160);
+const image = images[0] ? base + images[0].thumb : "";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SocialMediaPosting",
+  headline: v.title,
+  articleBody: v.text,
+  inLanguage: v.lang,
+  datePublished: post.timestamp,
+  author: { "@type": "Person", name: site.username, url: site.profileUrl },
+  sameAs: v.permalink,
+  image: image && Astro.site ? new URL(image, Astro.site).href : undefined,
+  mainEntityOfPage: Astro.site ? new URL(path, Astro.site).href : undefined,
+};
+---
+
+<Base title={title} description={description} lang={v.lang} canonical={path} alternates={alternates} xDefault={postPath(post)} image={image} ogType="article" jsonLd={jsonLd}>
+  <div class="page">
+    <a class="back" href={homePath(ui)}>{t("back")}</a>
+    <main data-pagefind-body>
+      <h1 data-pagefind-meta="title">{v.title}</h1>
+      <p class="meta"><time datetime={post.date}>{date}</time>{post.topics?.length ? ` · ${post.topics.join(", ")}` : ""}</p>
+
+      {images.length > 0 && (
+        <div class="gallery">
+          {images.map((img) => (
+            <img src={base + img.thumb} alt={post.alt || v.title} loading="lazy" />
+          ))}
+        </div>
+      )}
+
+      <p class="text">{v.text}</p>
+    </main>
+
+    {post.versions.length > 1 && (
+      <nav class="langnav" aria-label={t("translations")}>
+        <strong>{t("translations")}:</strong>
+        {post.versions.map((x) =>
+          x.lang === v.lang ? (
+            <span class="lang orig">{flagOf(x.lang)} {nameOf(x.lang)}</span>
+          ) : (
+            <a class="lang" href={postPath(post, x.lang)} hreflang={x.lang} lang={x.lang}>{flagOf(x.lang)} {nameOf(x.lang)}</a>
+          )
+        )}
+      </nav>
+    )}
+
+    <div class="actions">
+      <a class="btn primary" href={v.permalink} rel="noopener">{t(v.more ? "readMore" : "openThreads")}</a>
+      <a class="btn" href={homePath(ui)}>{t("back")}</a>
+    </div>
+  </div>
+</Base>

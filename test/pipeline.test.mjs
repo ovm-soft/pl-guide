@@ -195,6 +195,28 @@ test("build-data: translations come from flagged replies only, other replies are
   assert.equal(index.find((p) => p.id === "p1").V.find((v) => v.l === "uk").u, "https://x/r2");
 });
 
+test("pictures attached to a flagged reply count as the post's pictures", async () => {
+  const replies = await json("data/raw/replies.json");
+  const manifest = await json("data/media-manifest.json");
+  const backup = { replies: JSON.stringify(replies), manifest: JSON.stringify(manifest) };
+  replies.find((r) => r.id === "r5").media_type = "IMAGE";
+  manifest.r5 = { thumb: "media/t/r5.webp", w: 260, h: 130 };
+  await writeFile(join(root, "data", "raw", "replies.json"), JSON.stringify(replies));
+  await writeFile(join(root, "data", "media-manifest.json"), JSON.stringify(manifest));
+  const r = await node("build-data.mjs");
+  assert.equal(r.code, 0, r.out);
+  const p3 = (await json("src/data/posts.json")).find((p) => p.id === "p3");
+  assert.equal(p3.thumb, "media/t/r5.webp");
+  assert.equal(p3.mediaType, "IMAGE");
+  assert.equal(p3.versions.find((v) => v.lang === "de").images.length, 0); // not an "own" picture: the post has it now
+  const idx = (await json("src/data/index.json")).find((p) => p.id === "p3");
+  assert.equal(idx.m, "i");
+  assert.equal(idx.th, "media/t/r5.webp");
+  await writeFile(join(root, "data", "raw", "replies.json"), backup.replies);
+  await writeFile(join(root, "data", "media-manifest.json"), backup.manifest);
+  await node("build-data.mjs");
+});
+
 test("a post text with flags at the start of lines is split into languages, banner lines are dropped", async () => {
   const posts = await json("data/raw/posts.json");
   await writeFile(join(root, "data", "raw", "posts.json"), JSON.stringify([

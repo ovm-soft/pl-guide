@@ -1,0 +1,12 @@
+---
+// Home page for every other interface language: /en/, /uk/, /de/, /fr/ ...
+import Home from "../../components/Home.astro";
+import { uiLangs, defaultUi } from "../../i18n.js";
+
+export function getStaticPaths() {
+  return Object.keys(uiLangs).filter((c) => c !== defaultUi).map((ui) => ({ params: { ui }, props: { ui } }));
+}
+const { ui } = Astro.props;
+---
+
+<Home ui={ui} />

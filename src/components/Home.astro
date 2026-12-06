@@ -1,0 +1,38 @@
+---
+// Home page in one UI language. The interface itself is drawn in the browser (src/scripts/app.js);
+// the list of links below is what search engines and visitors without JavaScript see.
+import Base from "../layouts/Base.astro";
+import site from "../../config/site.json";
+import posts from "../data/posts.json";
+import { makeT, uiLangs, defaultUi } from "../i18n.js";
+import { BASE } from "../base.js";
+import { homePath, postPath } from "../lib/seo.js";
+
+const { ui } = Astro.props;
+const t = makeT(ui);
+const title = site.titles?.[ui] || site.title;
+const description = site.descriptions?.[ui] || site.description;
+const alternates = Object.keys(uiLangs).map((code) => ({ lang: code, path: homePath(code) }));
+const links = posts.map((p) => {
+  const v = p.versions.find((x) => x.lang === ui) || p.versions[0];
+  return { id: p.id, title: v.title, href: postPath(p, v.lang), lang: v.lang };
+});
+---
+
+<Base title={title} description={description} lang={ui} canonical={homePath(ui)} alternates={alternates} xDefault={homePath(defaultUi)} jsonLd={{ "@context": "https://schema.org", "@type": "WebSite", name: title, description, inLanguage: ui, url: Astro.site ? new URL(homePath(ui), Astro.site).href : undefined }}>
+  <div id="app" data-base={BASE} data-default-ui={defaultUi}>
+    <main class="page seo-list">
+      <h1>{title}</h1>
+      <p>{description}</p>
+      <ul>
+        {links.map((l) => <li><a href={l.href} hreflang={l.lang}>{l.title}</a></li>)}
+      </ul>
+    </main>
+  </div>
+  <noscript>
+    <p style="padding:20px">{t("noscript")} <a href={site.profileUrl}>{site.profileUrl}</a></p>
+  </noscript>
+  <script>
+    import "../scripts/app.js";
+  </script>
+</Base>

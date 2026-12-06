@@ -1,28 +1,37 @@
+/* Themes: tokens on :root are the light theme. "auto" (no data-theme) follows the system; the others are chosen
+   in the header. To add a theme copy one block below, rename it and add its name in src/scripts/app.js (THEMES)
+   and "theme<Name>" in src/i18n.js. */
 :root {
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --text: #171a21;
-  --muted: #5d6573;
-  --border: #dde1e8;
-  --accent: #3b5bdb;
-  --accent-text: #ffffff;
-  --leaf: #e4e7ee;
-  --halo: rgba(255, 255, 255, 0.92);
+  --bg: #f6f7f9; --surface: #ffffff; --text: #171a21; --muted: #5d6573; --border: #dde1e8;
+  --accent: #3b5bdb; --accent-text: #ffffff; --leaf: #e4e7ee; --halo: rgba(255, 255, 255, 0.92);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1218;
-    --surface: #181c25;
-    --text: #e8ebf2;
-    --muted: #9aa3b2;
-    --border: #2a303c;
-    --accent: #7b93ff;
-    --accent-text: #0f1218;
-    --leaf: #2a303c;
-    --halo: rgba(15, 18, 24, 0.9);
+  :root:not([data-theme]) {
+    --bg: #0f1218; --surface: #181c25; --text: #e8ebf2; --muted: #9aa3b2; --border: #2a303c;
+    --accent: #7b93ff; --accent-text: #0f1218; --leaf: #2a303c; --halo: rgba(15, 18, 24, 0.9);
     color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1218; --surface: #181c25; --text: #e8ebf2; --muted: #9aa3b2; --border: #2a303c;
+  --accent: #7b93ff; --accent-text: #0f1218; --leaf: #2a303c; --halo: rgba(15, 18, 24, 0.9);
+  color-scheme: dark;
+}
+:root[data-theme="sepia"] {
+  --bg: #f1e7d3; --surface: #faf3e4; --text: #3b2f22; --muted: #7a6a56; --border: #dccfb5;
+  --accent: #a4561c; --accent-text: #ffffff; --leaf: #e6d9bf; --halo: rgba(250, 243, 228, 0.92);
+  color-scheme: light;
+}
+:root[data-theme="ocean"] {
+  --bg: #0b1e2d; --surface: #112a3d; --text: #e3f1fa; --muted: #8fb0c6; --border: #1e425c;
+  --accent: #4cc9f0; --accent-text: #06202f; --leaf: #1a3a52; --halo: rgba(11, 30, 45, 0.9);
+  color-scheme: dark;
+}
+:root[data-theme="forest"] {
+  --bg: #eef3ec; --surface: #fbfdfa; --text: #1c2a1f; --muted: #5a6d5e; --border: #d3ddd0;
+  --accent: #2f7d4f; --accent-text: #ffffff; --leaf: #dfe8dc; --halo: rgba(251, 253, 250, 0.92);
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -43,8 +52,11 @@ button { cursor: pointer; }
 /* ---- header ---- */
 .top { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
 .brand { display: flex; align-items: flex-start; gap: 12px; }
+.prefs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 4px; }
+.prefs .upd { color: var(--muted); font-size: 12px; }
+.langsel { padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); min-width: 200px; max-width: 100%; }
 .btext { min-width: 0; }
-.uilang { flex: none; padding: 5px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 13px; }
+.uilang { flex: none; padding: 3px 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 13px; }
 .brand h1 { margin: 0; font-size: 20px; line-height: 1.2; }
 .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
 .tools { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 8px; }
@@ -128,6 +140,10 @@ button { cursor: pointer; }
 .page .version { margin: 20px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .page .version h2 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
 .page .version p { margin: 0 0 8px; white-space: pre-wrap; }
+.page .langnav { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 20px 0 0; font-size: 14px; }
+.page .lang { padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; text-decoration: none; color: var(--text); }
+.page .lang.orig { border-color: var(--accent); }
+.seo-list ul { padding-left: 18px; }
 .page .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .page .part { margin: 22px 0 0; padding-top: 14px; border-top: 1px dashed var(--border); }
 
@@ -135,7 +151,7 @@ button { cursor: pointer; }
   .top { flex-direction: column; align-items: stretch; flex-wrap: nowrap; padding: 8px 12px; gap: 6px;  }
   .brand { justify-content: space-between; align-items: center; }
   .brand h1 { font-size: 16px; }
-  .brand p { display: none; }
+  .prefs .upd { display: none; }
   .tools { flex: none; gap: 6px; min-width: 0; }
   .search { flex-wrap: wrap; gap: 6px 8px; }
   .search input { flex: 1 1 0; max-width: none; padding: 7px 10px; }

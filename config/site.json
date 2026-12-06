@@ -11,5 +11,12 @@
     "fr": "PL Guide – aperçu des posts"
   },
   "thumbWidth": 260,
-  "excerptChars": 150
+  "excerptChars": 150,
+  "descriptions": {
+    "en": "All posts from Threads in one place: thumbnails, filters by topic, type, year and language, and search.",
+    "uk": "Усі дописи з Threads в одному місці: мініатюри, фільтри за темою, типом, роком і мовою, пошук.",
+    "de": "Alle Threads-Beiträge an einem Ort: Vorschaubilder, Filter nach Thema, Typ, Jahr und Sprache, Suche.",
+    "fr": "Tous les posts Threads au même endroit : miniatures, filtres par thème, type, année et langue, recherche."
+  },
+  "defaultTheme": "auto"
 }

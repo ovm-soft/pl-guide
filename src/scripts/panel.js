@@ -24,7 +24,7 @@ export function createPanel(host, { base, t, langInfo }) {
     // the excerpt starts with the title: show only what comes after it
     const lead = v.t.replace(/…$/, "");
     const rest = v.x.startsWith(lead) ? v.x.slice(lead.length).replace(/^[\s…]+/, "") : v.x;
-    const detailsUrl = `${base}post/${p.id}/`;
+    const detailsUrl = `${base}post/${p.id}/${v === p.V[0] ? "" : v.l + "/"}`;
 
     const close = el("button", { type: "button", class: "close", "aria-label": t("close"), onclick: hide, text: "×" });
     const media = th ? el("img", { class: "hero", src: base + th, alt: "" }) : null;

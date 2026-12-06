@@ -1,6 +1,7 @@
 // UI texts in several languages. A visitor sees: the language chosen in the switcher, else the browser language
 // (if it is listed here), else "uiLang" from config/site.json. To add a language, copy one block below.
 import site from "../config/site.json";
+import { BASE } from "./base.js";
 
 const DICT = {
   pl: {
@@ -30,6 +31,16 @@ const DICT = {
     gallery: "Galeria",
     video: "Wideo",
     uiLanguage: "Język strony",
+    allLanguages: "Wszystkie języki",
+    theme: "Motyw",
+    themeAuto: "Auto",
+    themeLight: "Jasny",
+    themeDark: "Ciemny",
+    themeSepia: "Sepia",
+    themeOcean: "Ocean",
+    themeForest: "Las",
+    postLanguage: "Język postów",
+    noscript: "Ta strona wymaga JavaScriptu. Otwórz:",
   },
   en: {
     readMore: "Read the full post on Threads",
@@ -58,6 +69,16 @@ const DICT = {
     gallery: "Gallery",
     video: "Video",
     uiLanguage: "Site language",
+    allLanguages: "All languages",
+    theme: "Theme",
+    themeAuto: "Auto",
+    themeLight: "Light",
+    themeDark: "Dark",
+    themeSepia: "Sepia",
+    themeOcean: "Ocean",
+    themeForest: "Forest",
+    postLanguage: "Post language",
+    noscript: "This page needs JavaScript. Open",
   },
   uk: {
     readMore: "Читати повністю в Threads",
@@ -86,6 +107,16 @@ const DICT = {
     gallery: "Галерея",
     video: "Відео",
     uiLanguage: "Мова сайту",
+    allLanguages: "Усі мови",
+    theme: "Тема",
+    themeAuto: "Авто",
+    themeLight: "Світла",
+    themeDark: "Темна",
+    themeSepia: "Сепія",
+    themeOcean: "Океан",
+    themeForest: "Ліс",
+    postLanguage: "Мова дописів",
+    noscript: "Для цієї сторінки потрібен JavaScript. Відкрийте:",
   },
   de: {
     readMore: "Ganzen Beitrag auf Threads lesen",
@@ -114,6 +145,16 @@ const DICT = {
     gallery: "Galerie",
     video: "Video",
     uiLanguage: "Sprache der Seite",
+    allLanguages: "Alle Sprachen",
+    theme: "Design",
+    themeAuto: "Auto",
+    themeLight: "Hell",
+    themeDark: "Dunkel",
+    themeSepia: "Sepia",
+    themeOcean: "Ozean",
+    themeForest: "Wald",
+    postLanguage: "Sprache der Beiträge",
+    noscript: "Diese Seite braucht JavaScript. Öffne",
   },
   fr: {
     readMore: "Lire le post en entier sur Threads",
@@ -142,42 +183,48 @@ const DICT = {
     gallery: "Galerie",
     video: "Vidéo",
     uiLanguage: "Langue du site",
+    allLanguages: "Toutes les langues",
+    theme: "Thème",
+    themeAuto: "Auto",
+    themeLight: "Clair",
+    themeDark: "Sombre",
+    themeSepia: "Sépia",
+    themeOcean: "Océan",
+    themeForest: "Forêt",
+    postLanguage: "Langue des posts",
+    noscript: "Cette page nécessite JavaScript. Ouvrez",
   },
 };
 
 /** Names shown in the language switcher (each in its own language). */
 export const uiLangs = { pl: "Polski", en: "English", uk: "Українська", de: "Deutsch", fr: "Français" };
 
+export const defaultUi = DICT[site.uiLang] ? site.uiLang : "en";
+
+/** Path of the home page for a UI language: "" for the default one, "en/" for the others. */
+export const uiPath = (code) => (code === defaultUi ? "" : code + "/");
+
+// The language of a page is part of its address (/ = default, /en/, /uk/ ...) and is written into <html lang>.
 function pick() {
-  const fallback = DICT[site.uiLang] ? site.uiLang : "en";
-  if (typeof window === "undefined") return fallback; // static build (post pages): the site language
-  try {
-    const saved = localStorage.getItem("ui-lang");
-    if (DICT[saved]) return saved;
-  } catch {
-    /* storage blocked: ignore */
+  if (typeof document !== "undefined") {
+    const l = document.documentElement.lang.slice(0, 2).toLowerCase();
+    if (DICT[l]) return l;
   }
-  for (const l of navigator.languages || [navigator.language]) {
-    const code = String(l || "").slice(0, 2).toLowerCase();
-    if (DICT[code]) return code;
-  }
-  return fallback;
+  return defaultUi;
 }
 
 export const uiLang = pick();
-if (typeof document !== "undefined") document.documentElement.lang = uiLang;
 
+/** Translator for any language (used at build time for every language page). */
+export function makeT(lang) {
+  const d = DICT[lang] || DICT.en;
+  return (key, vars = {}) => String(d[key] ?? DICT.en[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
+}
+export const t = makeT(uiLang);
+export const hasUi = (code) => !!DICT[code];
+
+/** Switching the site language = opening the home page of that language (keeps the current filters). */
 export function setUiLang(code) {
   if (!DICT[code]) return;
-  try {
-    localStorage.setItem("ui-lang", code);
-  } catch {
-    /* storage blocked: the choice only lasts until reload */
-  }
-  location.reload();
-}
-
-export function t(key, vars = {}) {
-  const s = DICT[uiLang][key] ?? DICT.en[key] ?? key;
-  return s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
+  location.assign(BASE + uiPath(code) + location.search);
 }
