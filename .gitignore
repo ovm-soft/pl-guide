@@ -12,4 +12,5 @@ __pycache__/
 .vscode/
 
 /data/raw/
+/data/reply-languages.json
 /scripts/
