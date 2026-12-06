@@ -1,5 +1,5 @@
 {
-  "_help": "Categories of a post (a post can be in several). Order of precedence: overrides.json (by post id) > shortcodes > the Threads topic tag > keyword rules (every rule that matches). 'shortcodes': category name -> list of post shortcodes or full post links (the shortcode is the last part of the post link, e.g. https://www.threads.com/@name/post/C1aBcDeF -> C1aBcDeF). 'rules': category name -> keywords (case and accent insensitive, matched in the Polish text). Run `npm run list` to see every post with its shortcode and categories.",
+  "_help": "Categories of a post (a post can be in several). Order of precedence: overrides.json (by post id) > shortcodes > the Threads topic tag > keyword rules (every rule that matches). 'shortcodes': category name -> list of post shortcodes or full post links (the shortcode is the last part of the post link, e.g. https://www.threads.com/@name/post/C1aBcDeF -> C1aBcDeF). 'rules': category name -> keywords (case and accent insensitive, matched in the Polish text). Run `npm run list` to see every post with its shortcode and categories. 'names': category name (as used in shortcodes/rules/overrides) -> its name in other languages {pl, en, uk, de, fr}; a language that is not listed shows the category name itself.",
   "_example_shortcodes": {
     "Przykładowa kategoria": [
       "C1aBcDeFgHi",
@@ -9,6 +9,182 @@
       "C1aBcDeFgHi"
     ]
   },
-  "shortcodes": {},
-  "rules": {}
+  "shortcodes": {
+    "Events & markets": [
+      "DgnDhEtiD_K",
+      "DgfDrlSjkdK",
+      "Df-NI0BDi6m",
+      "DfpvuhxDus3",
+      "DfkZKyejm01",
+      "Dfj26kYDpTy",
+      "DfiRUGzDlco",
+      "DfaWJctjn48",
+      "DfX4UXgjhJi",
+      "DfVCy9yDu32"
+    ],
+    "Traditions & holidays": [
+      "DgiRdPiCCYm",
+      "DgLM5IfjjfY",
+      "DfqREg2jsnZ",
+      "DflLlgDDLLw",
+      "DfkZKyejm01"
+    ],
+    "Food & drink": [
+      "DgnDhEtiD_K",
+      "DgNwKAUDrw2",
+      "DgLM5IfjjfY",
+      "Df2bPi7jila"
+    ],
+    "Sightseeing & culture": [
+      "Dgff-vmCNGm",
+      "DgdT3j3Dn9a",
+      "DgFsb0fDoOV",
+      "DgDKAwVDmQC",
+      "Dfz9MPmoUSX",
+      "Dfn2t7bDAhD"
+    ],
+    "Transport": [
+      "DgAf-LxDtyS",
+      "Df5OEACDmGK"
+    ],
+    "Formalities": [
+      "DgaWhDLjtYe",
+      "DfvfXBgDGPu",
+      "DfrxV_4Drt2"
+    ],
+    "Health": [
+      "DgaWhDLjtYe"
+    ],
+    "Everyday life": [
+      "DgNwKAUDrw2",
+      "DgIbzoDjgiP",
+      "Dfs9CF-gvox",
+      "Dfm98UyDrfC"
+    ],
+    "Polish language": [
+      "Dfs9CF-gvox"
+    ],
+    "About the channel": [
+      "DfD3zTOiOUh"
+    ],
+    "Wrocław": [
+      "DgnDhEtiD_K",
+      "Dgff-vmCNGm",
+      "DgfDrlSjkdK",
+      "DgdT3j3Dn9a",
+      "DgFsb0fDoOV",
+      "DgDKAwVDmQC",
+      "DgAf-LxDtyS",
+      "Df-NI0BDi6m",
+      "Df5OEACDmGK",
+      "Dfz9MPmoUSX",
+      "DfvfXBgDGPu",
+      "DfqREg2jsnZ",
+      "DfpvuhxDus3",
+      "Dfn2t7bDAhD",
+      "Dfm98UyDrfC",
+      "DfkZKyejm01",
+      "Dfj26kYDpTy",
+      "DfaWJctjn48",
+      "DfX4UXgjhJi",
+      "DfVCy9yDu32"
+    ],
+    "Poland": [
+      "DgiRdPiCCYm",
+      "DgaWhDLjtYe",
+      "DgNwKAUDrw2",
+      "DgLM5IfjjfY",
+      "DgIbzoDjgiP",
+      "Df2bPi7jila",
+      "DfrxV_4Drt2",
+      "DflLlgDDLLw"
+    ]
+  },
+  "rules": {},
+  "names": {
+    "Events & markets": {
+      "pl": "Wydarzenia i jarmarki",
+      "uk": "Події та ярмарки",
+      "de": "Events & Märkte",
+      "fr": "Événements et marchés",
+      "en": "Events & markets"
+    },
+    "Traditions & holidays": {
+      "pl": "Tradycje i święta",
+      "uk": "Традиції та свята",
+      "de": "Traditionen & Feiertage",
+      "fr": "Traditions et fêtes",
+      "en": "Traditions & holidays"
+    },
+    "Food & drink": {
+      "pl": "Jedzenie",
+      "uk": "Їжа",
+      "de": "Essen & Trinken",
+      "fr": "Cuisine",
+      "en": "Food & drink"
+    },
+    "Sightseeing & culture": {
+      "pl": "Zwiedzanie i kultura",
+      "uk": "Відвідини та культура",
+      "de": "Sehenswürdigkeiten & Kultur",
+      "fr": "Visites et culture",
+      "en": "Sightseeing & culture"
+    },
+    "Transport": {
+      "pl": "Transport",
+      "uk": "Транспорт",
+      "de": "Verkehr",
+      "fr": "Transports",
+      "en": "Transport"
+    },
+    "Formalities": {
+      "pl": "Formalności i urzędy",
+      "uk": "Формальності та установи",
+      "de": "Behörden & Formalitäten",
+      "fr": "Démarches administratives",
+      "en": "Formalities"
+    },
+    "Health": {
+      "pl": "Zdrowie",
+      "uk": "Здоров'я",
+      "de": "Gesundheit",
+      "fr": "Santé",
+      "en": "Health"
+    },
+    "Everyday life": {
+      "pl": "Życie codzienne",
+      "uk": "Повсякденне життя",
+      "de": "Alltag",
+      "fr": "Vie quotidienne",
+      "en": "Everyday life"
+    },
+    "Polish language": {
+      "pl": "Język polski",
+      "uk": "Польська мова",
+      "de": "Polnische Sprache",
+      "fr": "Langue polonaise",
+      "en": "Polish language"
+    },
+    "About the channel": {
+      "pl": "O kanale",
+      "uk": "Про канал",
+      "de": "Über den Kanal",
+      "fr": "À propos de la chaîne",
+      "en": "About the channel"
+    },
+    "Wrocław": {
+      "pl": "Wrocław",
+      "uk": "Вроцлав",
+      "de": "Breslau",
+      "fr": "Wrocław",
+      "en": "Wrocław"
+    },
+    "Poland": {
+      "pl": "Polska",
+      "uk": "Польща",
+      "de": "Polen",
+      "fr": "Pologne",
+      "en": "Poland"
+    }
+  }
 }

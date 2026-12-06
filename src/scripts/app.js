@@ -3,7 +3,7 @@ import posts from "../data/index.json";
 import meta from "../data/meta.json";
 import site from "../../config/site.json";
 import { t, uiLang, uiLangs, setUiLang } from "../i18n.js";
-import { el, debounce, registerKeys, colorFor, OTHER } from "./util.js";
+import { el, debounce, registerKeys, registerTopicNames, topicLabel, colorFor, OTHER } from "./util.js";
 import { createMasonry } from "./masonry.js";
 import { createPanel } from "./panel.js";
 import { createSearch } from "./search.js";
@@ -11,13 +11,14 @@ import { createSearch } from "./search.js";
 const app = document.getElementById("app");
 const base = (app.dataset.base || "/").replace(/\/?$/, "/");
 const langInfo = new Map(meta.languages.map((l) => [l.code, l]));
+registerTopicNames(meta.topics, uiLang);
 registerKeys([...meta.topics.map((x) => x.name), ...meta.years.map(String)]);
 
 // ---- filter groups: each one is a row of chips; chips inside a row are OR, rows are AND ----
 const KINDS = ["i", "v", "c", "t"];
 const kindName = { i: t("photo"), v: t("video"), c: t("gallery"), t: t("text") };
 const GROUPS = [
-  { id: "topic", label: t("topic"), values: () => meta.topics.map((x) => x.name || OTHER).sort((a, b) => (a === OTHER) - (b === OTHER)), of: (p) => (p.c.length ? p.c : [OTHER]), name: (v) => (v === OTHER ? t("other") : v), color: (v) => colorFor(v) },
+  { id: "topic", label: t("topic"), values: () => meta.topics.map((x) => x.name || OTHER).sort((a, b) => (a === OTHER) - (b === OTHER)), of: (p) => (p.c.length ? p.c : [OTHER]), name: (v) => (v === OTHER ? t("other") : topicLabel(v)), color: (v) => colorFor(v) },
   { id: "type", label: t("type"), values: () => KINDS, of: (p) => [p.m || "t"], name: (v) => kindName[v] },
   { id: "year", label: t("year"), values: () => meta.years.map(String), of: (p) => [String(p.y)], name: (v) => v },
   { id: "lang", single: true, label: t("postLanguage"), values: () => meta.languages.map((l) => l.code), of: (p) => p.L, name: (v) => langInfo.get(v)?.name || v, flag: (v) => langInfo.get(v)?.flag },

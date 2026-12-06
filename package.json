@@ -10,7 +10,7 @@
   "scripts": {
     "fetch:all": "node scripts/py.mjs fetch_all.py",
     "fetch:new": "node scripts/py.mjs fetch_new.py",
-    "images": "node scripts/py.mjs download_images.py",
+    "images": "node scripts/reply-languages.mjs && node scripts/py.mjs download_images.py",
     "data": "node scripts/build-data.mjs",
     "list": "node scripts/list-posts.mjs",
     "update": "npm run fetch:new && npm run images && npm run data",

@@ -1,5 +1,12 @@
 export const OTHER = "__other__";
 
+// Category names in the interface language (config/categories.json > names)
+let TOPIC_NAMES = new Map();
+export function registerTopicNames(topics, lang) {
+  TOPIC_NAMES = new Map(topics.filter((x) => x.names).map((x) => [x.name, x.names[lang] || x.name]));
+}
+export const topicLabel = (name) => TOPIC_NAMES.get(name) || name;
+
 /** Lowercase without accents (Polish ł included). Must match scripts/lib/lang.mjs. */
 export function norm(s) {
   return String(s || "")

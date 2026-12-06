@@ -5,6 +5,7 @@ import "../styles/global.css";
 import site from "../../config/site.json";
 import { abs } from "../lib/seo.js";
 import { BASE } from "../base.js";
+import { makeT } from "../i18n.js";
 
 interface Alt { lang: string; path: string }
 interface Props {
@@ -19,6 +20,7 @@ interface Props {
   jsonLd?: object | null;
 }
 const { title, description = "", lang, canonical = "", alternates = [], xDefault = "", image = "", ogType = "website", jsonLd = null } = Astro.props;
+const tr = makeT(lang);
 const A = (p: string) => abs(Astro.site, p);
 const theme = site.defaultTheme || "auto";
 const themeScript = `try{var t=localStorage.getItem("theme")||${JSON.stringify(theme)};if(t&&t!=="auto")document.documentElement.dataset.theme=t}catch(e){}`;
@@ -52,5 +54,6 @@ const themeScript = `try{var t=localStorage.getItem("theme")||${JSON.stringify(t
   </head>
   <body>
     <slot />
+    <div id="credit"><span data-i18n="credit">{tr("credit")}</span>: <a href="https://github.com/ovm-soft" rel="noopener" target="_blank">ovm-soft</a></div>
   </body>
 </html>

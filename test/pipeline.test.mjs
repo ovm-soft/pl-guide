@@ -190,7 +190,11 @@ test("build-data: translations come from flagged replies only, other replies are
   assert.equal(meta.languages[0].code, "pl");
   const index = await json("src/data/index.json");
   assert.equal(index.length, 3);
-  assert.ok(index[0].s.length > 0);
+  assert.equal(index[0].s, undefined); // no text blob in the index any more
+  const words = await json("public/search.json");
+  assert.ok(words.p1.includes("pierwszy"));
+  assert.ok(words.p1.includes("beyond")); // beyond the excerpt: full text is searchable
+  assert.ok(words.p1.includes("goes beyond")); // whole sentences are searchable
   assert.equal(index.find((p) => p.id === "p1").V.length, 3);
   assert.equal(index.find((p) => p.id === "p1").V.find((v) => v.l === "uk").u, "https://x/r2");
 });
@@ -214,6 +218,35 @@ test("pictures attached to a flagged reply count as the post's pictures", async 
   assert.equal(idx.th, "media/t/r5.webp");
   await writeFile(join(root, "data", "raw", "replies.json"), backup.replies);
   await writeFile(join(root, "data", "media-manifest.json"), backup.manifest);
+  await node("build-data.mjs");
+});
+
+test("flagless chained replies are matched to the banner languages in order", async () => {
+  const rawPosts = await readFile(join(root, "data", "raw", "posts.json"), "utf8");
+  const rawReplies = await readFile(join(root, "data", "raw", "replies.json"), "utf8");
+  const posts = JSON.parse(rawPosts);
+  const replies = JSON.parse(rawReplies);
+  posts.push({ id: "q1", media_type: "TEXT_POST", text: "🩺 Karta\n🌐 🇺🇦 🇬🇧 🇩🇪 👇", timestamp: T(2), permalink: "https://x/q1" });
+  const mk = (id, parent, text) => ({ id, media_type: "TEXT_POST", text, timestamp: T(2), root_post: { id: "q1" }, replied_to: { id: parent }, permalink: "https://x/" + id });
+  replies.push(mk("q4", "q3", "Deutsch"), mk("q2", "q1", "Українська"), mk("q3", "q2", "English")); // ids and times out of order
+  await writeFile(join(root, "data", "raw", "posts.json"), JSON.stringify(posts));
+  await writeFile(join(root, "data", "raw", "replies.json"), JSON.stringify(replies));
+  const a = await node("reply-languages.mjs");
+  assert.equal(a.code, 0, a.out);
+  assert.deepEqual(await json("data/reply-languages.json"), { q2: "uk", q3: "en", q4: "de" });
+  const r = await node("build-data.mjs");
+  assert.equal(r.code, 0, r.out);
+  const q1 = (await json("src/data/posts.json")).find((p) => p.id === "q1");
+  assert.deepEqual(q1.langs.sort(), ["de", "en", "pl", "uk"]);
+  assert.equal(q1.versions.find((v) => v.lang === "de").permalink, "https://x/q4");
+  // a count that does not match leaves the replies unused
+  replies.pop();
+  await writeFile(join(root, "data", "raw", "replies.json"), JSON.stringify(replies));
+  await node("reply-languages.mjs");
+  assert.deepEqual(await json("data/reply-languages.json"), {});
+  await writeFile(join(root, "data", "raw", "posts.json"), rawPosts);
+  await writeFile(join(root, "data", "raw", "replies.json"), rawReplies);
+  await node("reply-languages.mjs");
   await node("build-data.mjs");
 });
 

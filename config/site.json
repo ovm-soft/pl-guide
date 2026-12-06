@@ -18,5 +18,6 @@
     "de": "Alle Threads-Beiträge an einem Ort: Vorschaubilder, Filter nach Thema, Typ, Jahr und Sprache, Suche.",
     "fr": "Tous les posts Threads au même endroit : miniatures, filtres par thème, type, année et langue, recherche."
   },
-  "defaultTheme": "auto"
+  "defaultTheme": "auto",
+  "searchFullText": true
 }

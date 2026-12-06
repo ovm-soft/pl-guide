@@ -1,6 +1,6 @@
 // Masonry grid: every post is a card at its natural picture proportions, newest first.
 // Cards are put into the shortest column. Long lists are added in batches while you scroll.
-import { el, trunc, colorFor, OTHER } from "./util.js";
+import { el, trunc, colorFor, topicLabel, OTHER } from "./util.js";
 
 const BATCH = 90;
 const MIN_COL = 210; // px, narrowest column
@@ -34,8 +34,8 @@ export function createMasonry(host, { base, t, langInfo, onSelect }) {
     const meta = el(
       "span",
       { class: "meta" },
-      topics.slice(0, 2).map((topic) => el("span", { class: "tag" }, el("i", { class: "dot", style: `background:${colorFor(topic)}` }), el("span", { class: "tname", text: topic === OTHER ? t("other") : topic }))),
-      topics.length > 2 ? el("span", { class: "more", title: topics.slice(2).join(", "), text: "+" + (topics.length - 2) }) : null,
+      topics.slice(0, 2).map((topic) => el("span", { class: "tag" }, el("i", { class: "dot", style: `background:${colorFor(topic)}` }), el("span", { class: "tname", text: topic === OTHER ? t("other") : topicLabel(topic) }))),
+      topics.length > 2 ? el("span", { class: "more", title: topics.slice(2).map(topicLabel).join(", "), text: "+" + (topics.length - 2) }) : null,
       el("span", { class: "date", text: p.d.slice(0, 10) }),
       others.length ? el("span", { class: "flags", title: others.map((l) => langInfo.get(l)?.name || l).join(", ") }, others.map((l) => el("b", { text: langInfo.get(l)?.flag || l }))) : null
     );

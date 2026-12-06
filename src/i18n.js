@@ -41,6 +41,7 @@ const DICT = {
     themeForest: "Las",
     postLanguage: "Język postów",
     noscript: "Ta strona wymaga JavaScriptu. Otwórz:",
+    credit: "Wykonanie",
   },
   en: {
     readMore: "Read the full post on Threads",
@@ -79,6 +80,7 @@ const DICT = {
     themeForest: "Forest",
     postLanguage: "Post language",
     noscript: "This page needs JavaScript. Open",
+    credit: "Made by",
   },
   uk: {
     readMore: "Читати повністю в Threads",
@@ -117,6 +119,7 @@ const DICT = {
     themeForest: "Ліс",
     postLanguage: "Мова дописів",
     noscript: "Для цієї сторінки потрібен JavaScript. Відкрийте:",
+    credit: "Виконання",
   },
   de: {
     readMore: "Ganzen Beitrag auf Threads lesen",
@@ -155,6 +158,7 @@ const DICT = {
     themeForest: "Wald",
     postLanguage: "Sprache der Beiträge",
     noscript: "Diese Seite braucht JavaScript. Öffne",
+    credit: "Umsetzung",
   },
   fr: {
     readMore: "Lire le post en entier sur Threads",
@@ -193,6 +197,7 @@ const DICT = {
     themeForest: "Forêt",
     postLanguage: "Langue des posts",
     noscript: "Cette page nécessite JavaScript. Ouvrez",
+    credit: "Réalisation",
   },
 };
 

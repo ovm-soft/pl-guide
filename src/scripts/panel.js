@@ -1,5 +1,5 @@
 // Side panel with a preview of the selected post: picture, excerpt in the chosen language, other languages, links.
-import { el } from "./util.js";
+import { el, topicLabel } from "./util.js";
 
 export function createPanel(host, { base, t, langInfo }) {
   host.classList.add("panel");
@@ -35,7 +35,7 @@ export function createPanel(host, { base, t, langInfo }) {
       el(
         "div",
         { class: "body" },
-        el("p", { class: "meta", text: `${p.d}${p.c.length ? " · " + p.c.join(", ") : ""}` }),
+        el("p", { class: "meta", text: `${p.d}${p.c.length ? " · " + p.c.map(topicLabel).join(", ") : ""}` }),
         el("h2", { text: v.t }),
         rest && rest !== v.t ? el("p", { class: "excerpt", text: v.x.length > v.t.length && v.x.startsWith(lead) ? "…" + rest : rest }) : null,
         langs,

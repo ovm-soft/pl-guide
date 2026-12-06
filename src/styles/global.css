@@ -168,3 +168,7 @@ button { cursor: pointer; }
   .panel-wrap.open { transform: none; }
   .masonry { padding: 10px 10px 50px; }
 }
+
+/* credit, bottom right corner */
+#credit { position: fixed; right: 10px; bottom: 8px; z-index: 4; padding: 2px 8px; border-radius: 8px; background: var(--halo); color: var(--muted); font-size: 12px; }
+#credit a { color: inherit; }

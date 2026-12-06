@@ -16,6 +16,18 @@ export function createSearch({ base, posts }) {
     return pagefind;
   }
 
+  // search.json: per post the full text, normalised. Loaded on the first search.
+  let words;
+  async function loadWords() {
+    if (words) return words;
+    try {
+      words = await (await fetch(`${base}search.json`)).json();
+    } catch {
+      words = {};
+    }
+    return words;
+  }
+
   const idFromUrl = (url) => /\/post\/([^/]+)\/?/.exec(url)?.[1];
 
   /** Returns a Set of matching post ids, or null for an empty query. */
@@ -24,9 +36,15 @@ export function createSearch({ base, posts }) {
     if (!text) return null;
     const ids = new Set();
 
-    // 1) simple substring match on titles/snippets/translations (also finds word parts)
-    const words = norm(text).split(/\s+/).filter(Boolean);
-    for (const p of posts) if (words.every((w) => p.s.includes(w) || norm(p.t).includes(w))) ids.add(p.id);
+    // 1) search over the full texts (public/search.json), titles and excerpts
+    const wordList = await loadWords();
+    // "quoted text" must occur as a phrase; the other words may appear anywhere (whole words or parts)
+    const phrases = [...text.matchAll(/"([^"]+)"/g)].map((m) => norm(m[1]).replace(/\s+/g, " ").trim()).filter(Boolean);
+    const parts = norm(text.replace(/"[^"]*"/g, " ")).split(/\s+/).filter(Boolean);
+    for (const p of posts) {
+      const hay = (wordList[p.id] || "") + " " + norm(p.t) + " " + norm(p.V.map((v) => v.x).join(" "));
+      if (phrases.every((ph) => hay.includes(ph)) && parts.every((w) => hay.includes(w))) ids.add(p.id);
+    }
 
     // 2) full text through Pagefind (stemming, whole posts, all translations)
     const pf = await loadPagefind();

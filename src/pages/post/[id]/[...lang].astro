@@ -21,6 +21,7 @@ const base = BASE;
 const ui = hasUi(v.lang) ? v.lang : defaultUi; // interface texts in the page language when available
 const t = makeT(ui);
 const langs = new Map(meta.languages.map((l) => [l.code, l]));
+const topicNames = post.topics.map((n) => meta.topics.find((x) => x.name === n)?.names?.[ui] || n);
 const flagOf = (code) => langs.get(code)?.flag ?? "";
 const nameOf = (code) => langs.get(code)?.name ?? code;
 const date = new Date(post.timestamp).toLocaleDateString(v.lang, { year: "numeric", month: "long", day: "numeric" });
@@ -49,7 +50,7 @@ const jsonLd = {
     <a class="back" href={homePath(ui)}>{t("back")}</a>
     <main data-pagefind-body>
       <h1 data-pagefind-meta="title">{v.title}</h1>
-      <p class="meta"><time datetime={post.date}>{date}</time>{post.topics?.length ? ` · ${post.topics.join(", ")}` : ""}</p>
+      <p class="meta"><time datetime={post.date}>{date}</time>{topicNames.length ? ` · ${topicNames.join(", ")}` : ""}</p>
 
       {images.length > 0 && (
         <div class="gallery">
