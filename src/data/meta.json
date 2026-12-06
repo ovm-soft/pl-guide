@@ -1,6 +1,6 @@
 {
  "username": "pl.guide",
- "generatedAt": "2026-12-06T17:40:15.094Z",
+ "generatedAt": "2026-12-06T17:56:53.850Z",
  "total": 31,
  "languages": [
   {
@@ -86,6 +86,17 @@
    }
   },
   {
+   "name": "Everyday life",
+   "count": 6,
+   "names": {
+    "pl": "Życie codzienne",
+    "uk": "Повсякденне життя",
+    "de": "Alltag",
+    "fr": "Vie quotidienne",
+    "en": "Everyday life"
+   }
+  },
+  {
    "name": "Traditions & holidays",
    "count": 5,
    "names": {
@@ -105,17 +116,6 @@
     "de": "Essen & Trinken",
     "fr": "Cuisine",
     "en": "Food & drink"
-   }
-  },
-  {
-   "name": "Everyday life",
-   "count": 4,
-   "names": {
-    "pl": "Życie codzienne",
-    "uk": "Повсякденне життя",
-    "de": "Alltag",
-    "fr": "Vie quotidienne",
-    "en": "Everyday life"
    }
   },
   {
