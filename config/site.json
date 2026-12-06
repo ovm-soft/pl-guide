@@ -19,5 +19,6 @@
     "fr": "Tous les posts Threads au même endroit : miniatures, filtres par thème, type, année et langue, recherche."
   },
   "defaultTheme": "auto",
-  "searchFullText": true
+  "searchFullText": true,
+  "ogImage": "og-default.png"
 }

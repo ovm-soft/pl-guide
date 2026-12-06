@@ -19,8 +19,10 @@ interface Props {
   ogType?: string;
   jsonLd?: object | null;
 }
-const { title, description = "", lang, canonical = "", alternates = [], xDefault = "", image = "", ogType = "website", jsonLd = null } = Astro.props;
+const { title, description = "", lang, canonical = "", alternates = [], xDefault = "", image: pageImage = "", ogType = "website", jsonLd = null } = Astro.props;
 const tr = makeT(lang);
+// link previews: the page's own picture, else the channel logo (public/og-default.png, config/site.json > ogImage)
+const image = pageImage || (site.ogImage ? BASE + site.ogImage : "");
 const A = (p: string) => abs(Astro.site, p);
 const theme = site.defaultTheme || "auto";
 const themeScript = `try{var t=localStorage.getItem("theme")||${JSON.stringify(theme)};if(t&&t!=="auto")document.documentElement.dataset.theme=t}catch(e){}`;
@@ -35,6 +37,7 @@ const themeScript = `try{var t=localStorage.getItem("theme")||${JSON.stringify(t
     {description && <meta name="description" content={description} />}
     <meta name="color-scheme" content="light dark" />
     <script is:inline set:html={themeScript}></script>
+    <link rel="icon" type="image/png" href={BASE + "icon.png"} />
     {canonical && A(canonical) && <link rel="canonical" href={A(canonical)} />}
     {Astro.site && alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={A(a.path)} />)}
     {Astro.site && xDefault && <link rel="alternate" hreflang="x-default" href={A(xDefault)} />}
@@ -46,6 +49,8 @@ const themeScript = `try{var t=localStorage.getItem("theme")||${JSON.stringify(t
     {Astro.site && alternates.filter((a) => a.lang !== lang).map((a) => <meta property="og:locale:alternate" content={a.lang} />)}
     {canonical && A(canonical) && <meta property="og:url" content={A(canonical)} />}
     {image && A(image) && <meta property="og:image" content={A(image)} />}
+    {image && A(image) && !pageImage && <meta property="og:image:width" content="1200" />}
+    {image && A(image) && !pageImage && <meta property="og:image:height" content="630" />}
     <meta name="twitter:card" content={image && A(image) ? "summary_large_image" : "summary"} />
     <meta name="twitter:title" content={title} />
     {description && <meta name="twitter:description" content={description} />}
