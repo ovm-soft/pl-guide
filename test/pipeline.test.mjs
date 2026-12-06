@@ -37,7 +37,7 @@ function seed() {
     { id: "r4", media_type: "TEXT_POST", text: "Ciąg dalszy wątku", timestamp: T(40), root_post: { id: "p3" }, replied_to: { id: "p3" }, permalink: "https://x/r4" },
     { id: "r3", media_type: "TEXT_POST", text: "second paragraph of the English version", timestamp: T(14), root_post: { id: "p1" }, replied_to: { id: "r1" } },
     { id: "r2", media_type: "TEXT_POST", text: "🇺🇦 Український переклад", timestamp: T(12), root_post: { id: "p1" }, replied_to: { id: "p1" }, permalink: "https://x/r2" },
-    { id: "r1", media_type: "TEXT_POST", text: "🇬🇧 English version", timestamp: T(11), root_post: { id: "p1" }, replied_to: { id: "p1" }, permalink: "https://x/r1" }
+    { id: "r1", media_type: "TEXT_POST", text: "🇬🇧 English version with a long second part that goes beyond the cut", timestamp: T(11), root_post: { id: "p1" }, replied_to: { id: "p1" }, permalink: "https://x/r1" }
   );
 }
 
@@ -156,42 +156,60 @@ test("only small thumbnails are kept: old large thumbnails shrink, media/f is re
   await writeFile(join(root, "data", "media-manifest.json"), JSON.stringify(manifest));
   const r = await node("download_images.py");
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /Shrunk 1 existing thumbnails to 200 px/);
+  assert.match(r.out, /Shrunk 1 existing thumbnails to 260 px/);
   assert.equal(await exists("public/media/f"), false);
-  assert.equal(await py(`from PIL import Image; print(Image.open(r"${t}").size)`), "(200, 200)");
+  assert.equal(await py(`from PIL import Image; print(Image.open(r"${t}").size)`), "(260, 260)");
   const after = await json("data/media-manifest.json");
   assert.equal(after.legacy.full, undefined);
   assert.ok(!JSON.stringify(await json("data/raw/posts.json")).includes("media_url"), "links to originals still in data/raw");
 });
 
-test("build-data attaches translations, thread parts and ignores foreign replies", async () => {
+test("build-data: translations come from flagged replies only, other replies are ignored", async () => {
   const r = await node("build-data.mjs");
   assert.equal(r.code, 0, r.out);
   const out = await json("src/data/posts.json");
   assert.equal(out.length, 3); // repost skipped
   const p1 = out.find((p) => p.id === "p1");
   assert.deepEqual(p1.langs.sort(), ["en", "pl", "uk"]);
-  const en = p1.translations.find((t) => t.lang === "en");
-  assert.equal(en.text, "English version\n\nsecond paragraph of the English version"); // flag stripped, continuation merged
+  const en = p1.versions.find((v) => v.lang === "en");
+  assert.equal(en.text, "English version with a long second part that goes beyond the cut"); // flag stripped
   assert.equal(en.flag, "🇬🇧");
+  assert.equal(en.permalink, "https://x/r1"); // links to the reply itself
   const p3 = out.find((p) => p.id === "p3");
-  assert.equal(p3.parts.length, 1);
-  assert.equal(p3.parts[0].translations[0].lang, "de");
-  assert.deepEqual(p3.langs.sort(), ["de", "pl"]);
+  assert.deepEqual(p3.langs.sort(), ["de", "pl"]); // r5 answers the unflagged r4: still a translation of p3
+  assert.equal(p3.versions.find((v) => v.lang === "de").text, "Deutsch für Teil zwei");
   const p2 = out.find((p) => p.id === "p2");
   assert.equal(p2.topic, "Podróże");
   assert.equal(p2.images.length, 2);
   assert.equal(p2.title, "Galeria");
   assert.ok(p1.thumb && p1.thumb.startsWith("media/"));
-  // reply under a foreign post and the answer to a comment must not show up anywhere
-  assert.ok(!JSON.stringify(out).includes("foreign post"));
-  assert.ok(!JSON.stringify(out).includes("w komentarzach"));
+  const all = JSON.stringify(out);
+  for (const hidden of ["foreign post", "w komentarzach", "second paragraph", "Ciąg dalszy"]) assert.ok(!all.includes(hidden), hidden + " must not be published");
   const meta = await json("src/data/meta.json");
   assert.equal(meta.total, 3);
   assert.equal(meta.languages[0].code, "pl");
   const index = await json("src/data/index.json");
   assert.equal(index.length, 3);
   assert.ok(index[0].s.length > 0);
+  assert.equal(index.find((p) => p.id === "p1").V.length, 3);
+  assert.equal(index.find((p) => p.id === "p1").V.find((v) => v.l === "uk").u, "https://x/r2");
+});
+
+test("a post text with flags at the start of lines is split into languages, banner lines are dropped", async () => {
+  const posts = await json("data/raw/posts.json");
+  await writeFile(join(root, "data", "raw", "posts.json"), JSON.stringify([
+    { id: "m1", media_type: "VIDEO", text: "🌐 🇵🇱 🇺🇦 🇬🇧 👇\n🇵🇱 Cześć!\nDruga linia\n🇬🇧 Hello!\n\n🇺🇦\nПривіт!\n🇵🇱 🇺🇦 🇬🇧 🇩🇪 👇", timestamp: T(60), permalink: "https://x/m1", username: "t" },
+    { id: "m2", media_type: "TEXT_POST", text: "🇬🇧 Only English here", timestamp: T(61), permalink: "https://x/m2", username: "t" },
+    ...posts,
+  ]));
+  const r = await node("build-data.mjs");
+  await writeFile(join(root, "data", "raw", "posts.json"), JSON.stringify(posts));
+  assert.equal(r.code, 0, r.out);
+  const out = await json("src/data/posts.json");
+  const m1 = out.find((p) => p.id === "m1");
+  assert.deepEqual(m1.versions.map((v) => [v.lang, v.text]), [["pl", "Cześć!\nDruga linia"], ["en", "Hello!"], ["uk", "Привіт!"]]);
+  assert.deepEqual(out.find((p) => p.id === "m2").langs, ["en"]); // a flag at the start is the language of the post
+  await node("build-data.mjs");
 });
 
 test("fetch:new only adds what is new", async () => {
@@ -220,17 +238,17 @@ test("only excerpts are published: long texts are cut, the full text appears in 
   assert.equal(r.code, 0, r.out);
   const out = await json("src/data/posts.json");
   const p1 = out.find((p) => p.id === "p1");
-  const en = p1.translations.find((t) => t.lang === "en");
+  const en = p1.versions.find((v) => v.lang === "en");
   assert.ok(en.text.length <= 26 && en.text.endsWith("…"), en.text);
   assert.equal(p1.more, true);
   assert.equal(out.find((p) => p.id === "p3").more, false); // short enough: nothing cut
   for (const file of ["posts.json", "index.json", "meta.json"]) {
     const raw = await readFile(join(root, "src", "data", file), "utf8");
-    assert.ok(!raw.includes("second paragraph of the English"), file + " contains a full text");
+    assert.ok(!raw.includes("beyond the cut"), file + " contains a full text");
   }
   const index = await json("src/data/index.json");
   assert.equal(index.find((p) => p.id === "p1").mo, true);
-  assert.ok(index.every((p) => p.x.length <= 26));
+  assert.ok(index.every((p) => p.V.every((v) => v.x.length <= 26)));
   await node("build-data.mjs"); // normal config again
 });
 

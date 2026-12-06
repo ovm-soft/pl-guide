@@ -19,7 +19,7 @@ const flagOf = (code) => langs.get(code)?.flag ?? "";
 const date = new Date(post.timestamp).toLocaleDateString(uiLang, { year: "numeric", month: "long", day: "numeric" });
 ---
 
-<Base title={`${post.title} – ${site.title}`} description={post.text.slice(0, 160)}>
+<Base title={`${post.title} – ${site.title}`} description={post.versions[0].text.slice(0, 160)}>
   <div class="page">
     <a class="back" href={base}>{t("back")}</a>
     <main data-pagefind-body>
@@ -34,30 +34,18 @@ const date = new Date(post.timestamp).toLocaleDateString(uiLang, { year: "numeri
         </div>
       )}
 
-      <p class="text">{flagOf(post.lang)} {post.text}</p>
-
-      {post.translations.map((tr) => (
+      {post.versions.map((v) => (
         <section class="version">
-          <h2><span>{tr.flag || flagOf(tr.lang)}</span> {langs.get(tr.lang)?.name ?? tr.lang}</h2>
-          <p>{tr.text}</p>
-          <a href={tr.permalink} rel="noopener">{t("openThreads")}</a>
-        </section>
-      ))}
-
-      {post.parts.map((part) => (
-        <section class="part">
-          <h2>{t("threadParts")}</h2>
-          {part.images.map((img) => (
-            <div class="gallery"><img src={base + img.thumb} alt={part.alt} loading="lazy" /></div>
-          ))}
-          <p class="text">{part.text}</p>
-          {part.translations.map((tr) => (
-            <section class="version">
-              <h2><span>{tr.flag || flagOf(tr.lang)}</span> {langs.get(tr.lang)?.name ?? tr.lang}</h2>
-              <p>{tr.text}</p>
-            </section>
-          ))}
-          <a href={part.permalink} rel="noopener">{t("openThreads")}</a>
+          <h2><span>{v.flag || flagOf(v.lang)}</span> {langs.get(v.lang)?.name ?? v.lang}</h2>
+          <p class="text">{v.text}</p>
+          {v.images.length > 0 && (
+            <div class="gallery">
+              {v.images.map((img) => (
+                <img src={base + img.thumb} alt="" loading="lazy" />
+              ))}
+            </div>
+          )}
+          <a href={v.permalink} rel="noopener">{t(v.more ? "readMore" : "openThreads")}</a>
         </section>
       ))}
     </main>

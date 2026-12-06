@@ -20,14 +20,14 @@ const GROUPS = [
   { id: "topic", label: t("topic"), values: () => meta.topics.map((x) => x.name || OTHER).sort((a, b) => (a === OTHER) - (b === OTHER)), of: (p) => (p.c.length ? p.c : [OTHER]), name: (v) => (v === OTHER ? t("other") : v), color: (v) => colorFor(v) },
   { id: "type", label: t("type"), values: () => KINDS, of: (p) => [p.m || "t"], name: (v) => kindName[v] },
   { id: "year", label: t("year"), values: () => meta.years.map(String), of: (p) => [String(p.y)], name: (v) => v },
-  { id: "lang", label: t("languages"), values: () => meta.languages.map((l) => l.code), of: (p) => p.L, name: (v) => langInfo.get(v)?.name || v, flag: (v) => langInfo.get(v)?.flag },
+  { id: "lang", single: true, label: t("languages"), values: () => meta.languages.map((l) => l.code), of: (p) => p.L, name: (v) => langInfo.get(v)?.name || v, flag: (v) => langInfo.get(v)?.flag },
 ];
 
 const params = new URLSearchParams(location.search);
 const state = { q: params.get("q") || "", ids: null, sel: {} };
 for (const g of GROUPS) {
   const valid = new Set(g.values());
-  state.sel[g.id] = new Set(params.getAll(g.id).filter((v) => valid.has(v)));
+  state.sel[g.id] = new Set(params.getAll(g.id).filter((v) => valid.has(v)).slice(0, g.single ? 1 : undefined));
 }
 
 function syncUrl() {
@@ -73,7 +73,8 @@ if (!posts.length) {
 }
 
 const panel = createPanel(panelEl, { base, t, langInfo });
-const masonry = createMasonry(vGrid, { base, t, langInfo, onSelect: (p) => panel.show(p) });
+const currentLang = () => [...state.sel.lang][0] || "";
+const masonry = createMasonry(vGrid, { base, t, langInfo, onSelect: (p) => panel.show(p, currentLang()) });
 const search = createSearch({ base, posts });
 
 // ---- filtering ----------------------------------------------------------------
@@ -105,7 +106,13 @@ function buildFilters() {
       chips.append(
         el(
           "button",
-          { type: "button", class: "chip" + (on ? " on" : "") + (n ? "" : " zero"), "aria-pressed": String(on), title: g.name(v), onclick: () => ((on ? sel.delete(v) : sel.add(v)), refresh()) },
+          { type: "button", class: "chip" + (on ? " on" : "") + (n ? "" : " zero"), "aria-pressed": String(on), title: g.name(v), onclick: () => {
+              if (g.single) sel.clear(); // language: exactly one at a time
+              if (!on) sel.add(v);
+              else if (!g.single) sel.delete(v);
+              refresh();
+            },
+          },
           g.color ? el("i", { class: "dot", style: `background:${g.color(v)}` }) : null,
           g.flag ? el("span", { class: "flag", text: g.flag(v) }) : null,
           el("span", { class: "label", text: g.id === "lang" ? v.toUpperCase() : g.name(v) }),
@@ -136,7 +143,7 @@ function refresh() {
   toggle.classList.toggle("on", active > 0);
   count.textContent = anyFilter() ? t("results", { n: list.length, total: posts.length }) : "";
   buildFilters();
-  masonry.render(list);
+  masonry.render(list, currentLang());
   syncUrl();
 }
 

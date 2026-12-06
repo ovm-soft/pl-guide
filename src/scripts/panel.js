@@ -1,4 +1,4 @@
-// Side panel with a preview of the selected post: thumbnail, text, language versions, links.
+// Side panel with a preview of the selected post: picture, excerpt in the chosen language, other languages, links.
 import { el } from "./util.js";
 
 export function createPanel(host, { base, t, langInfo }) {
@@ -11,32 +11,36 @@ export function createPanel(host, { base, t, langInfo }) {
     host.replaceChildren();
   }
 
-  function langChip(code, url, current) {
-    const info = langInfo.get(code) || { flag: "🏳️", name: code };
-    return el("a", { class: "lang" + (current ? " orig" : ""), href: url, target: "_blank", rel: "noopener", title: info.name }, info.flag, el("span", { text: code.toUpperCase() }));
+  function langChip(v, current) {
+    const info = langInfo.get(v.l) || { flag: "🏳️", name: v.l };
+    return el("a", { class: "lang" + (current ? " orig" : ""), href: v.u, target: "_blank", rel: "noopener", title: info.name }, info.flag, el("span", { text: v.l.toUpperCase() }));
   }
 
-  function show(p) {
+  /** p = post from index.json, lang = language chosen in the filter ("" = the post as written). */
+  function show(p, lang = "") {
     host.replaceChildren();
+    const v = p.V.find((x) => x.l === lang) || p.V[0];
+    const th = v.th || p.th;
+    // the excerpt starts with the title: show only what comes after it
+    const lead = v.t.replace(/…$/, "");
+    const rest = v.x.startsWith(lead) ? v.x.slice(lead.length).replace(/^[\s…]+/, "") : v.x;
     const detailsUrl = `${base}post/${p.id}/`;
 
     const close = el("button", { type: "button", class: "close", "aria-label": t("close"), onclick: hide, text: "×" });
-    const media = p.th ? el("img", { class: "hero", src: base + p.th, alt: "" }) : null;
-
-    const langs = el("div", { class: "langs", "aria-label": t("translations") }, langChip(p.l, p.u, true), p.tr.map(([code, url]) => langChip(code, url, false)));
-
-    const parts = p.p.length
-      ? el(
-          "div",
-          { class: "parts" },
-          el("h3", { text: t("threadParts") }),
-          p.p.map((x) => el("a", { class: "part", href: x.u, target: "_blank", rel: "noopener" }, x.th ? el("img", { src: base + x.th, alt: "", loading: "lazy" }) : null, el("span", { text: x.t })))
-        )
-      : null;
+    const media = th ? el("img", { class: "hero", src: base + th, alt: "" }) : null;
+    const langs = el("div", { class: "langs", "aria-label": t("translations") }, p.V.map((x) => langChip(x, x === v)));
 
     host.append(
       ...[close, media].filter(Boolean),
-      el("div", { class: "body" }, el("p", { class: "meta", text: `${p.d}${p.c.length ? " · " + p.c.join(", ") : ""}` }), el("h2", { text: p.t }), p.x && p.x !== p.t ? el("p", { class: "excerpt", text: p.x }) : null, langs, parts, el("div", { class: "actions" }, el("a", { class: "btn primary", href: p.u, target: "_blank", rel: "noopener", text: t(p.mo ? "readMore" : "openThreads") }), el("a", { class: "btn", href: detailsUrl, text: t("details") })))
+      el(
+        "div",
+        { class: "body" },
+        el("p", { class: "meta", text: `${p.d}${p.c.length ? " · " + p.c.join(", ") : ""}` }),
+        el("h2", { text: v.t }),
+        rest && rest !== v.t ? el("p", { class: "excerpt", text: v.x.length > v.t.length && v.x.startsWith(lead) ? "…" + rest : rest }) : null,
+        langs,
+        el("div", { class: "actions" }, el("a", { class: "btn primary", href: v.u, target: "_blank", rel: "noopener", text: t(v.mo ? "readMore" : "openThreads") }), el("a", { class: "btn", href: detailsUrl, text: t("details") }))
+      )
     );
     host.classList.add("open");
     host.setAttribute("aria-hidden", "false");

@@ -84,7 +84,7 @@ button { cursor: pointer; }
 .mcard .media { position: relative; display: block; width: 100%; background: var(--leaf); }
 .mcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .mcard .badge { position: absolute; top: 8px; right: 8px; min-width: 24px; height: 24px; padding: 0 6px; display: grid; place-items: center; border-radius: 12px; background: rgba(0, 0, 0, 0.55); color: #fff; font-style: normal; font-size: 12px; }
-.mcard .snippet { display: block; padding: 12px 12px 2px; font-size: 13.5px; color: var(--muted); }
+.mcard .snippet { display: block; padding: 12px 12px 2px; font-size: 14px; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
 .mcard .cap { padding: 2px 12px 0; font-size: 13.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .mcard .cap.strong { font-weight: 600; }
 .mcard.textcard { background: color-mix(in srgb, var(--leaf) 60%, var(--surface)); }

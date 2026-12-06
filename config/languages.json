@@ -1,7 +1,7 @@
 {
-  "_help": "Flag at the start of a reply = language of that reply (a translation). Left side is the ISO country code of the flag emoji, right side is the language code. Top-level posts without a flag get defaultLang.",
+  "_help": "A flag at the START of a reply = language of that reply (a translation). A flag at the start of a post, or at the start of a line inside a post, marks the language of that part of the post (needs topLevelFlagsMeanLanguage). Left side is the ISO country code of the flag emoji, right side the language code. Posts without a flag get defaultLang. Lines made only of flags (like '🌐 🇵🇱 🇺🇦 🇬🇧 👇') are ignored.",
   "defaultLang": "pl",
-  "topLevelFlagsMeanLanguage": false,
+  "topLevelFlagsMeanLanguage": true,
   "flags": {
     "PL": "pl",
     "UA": "uk",
