@@ -1,6 +1,6 @@
 {
  "username": "pl.guide",
- "generatedAt": "2026-12-06T18:43:28.427Z",
+ "generatedAt": "2026-12-07T09:42:49.499Z",
  "total": 32,
  "languages": [
   {
@@ -130,17 +130,6 @@
    }
   },
   {
-   "name": "About the channel",
-   "count": 2,
-   "names": {
-    "pl": "O kanale",
-    "uk": "Про канал",
-    "de": "Über den Kanal",
-    "fr": "À propos de la chaîne",
-    "en": "About the channel"
-   }
-  },
-  {
    "name": "Transport",
    "count": 2,
    "names": {
@@ -150,6 +139,10 @@
     "fr": "Transports",
     "en": "Transport"
    }
+  },
+  {
+   "name": "",
+   "count": 1
   },
   {
    "name": "Health",
@@ -171,6 +164,17 @@
     "de": "Polnische Sprache",
     "fr": "Langue polonaise",
     "en": "Polish language"
+   }
+  },
+  {
+   "name": "About the channel",
+   "count": 1,
+   "names": {
+    "pl": "O kanale",
+    "uk": "Про канал",
+    "de": "Über den Kanal",
+    "fr": "À propos de la chaîne",
+    "en": "About the channel"
    }
   }
  ],
