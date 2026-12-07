@@ -1,35 +1,35 @@
 {
  "username": "pl.guide",
- "generatedAt": "2026-12-07T09:42:49.499Z",
- "total": 32,
+ "generatedAt": "2026-12-07T12:32:10.593Z",
+ "total": 33,
  "languages": [
   {
    "code": "pl",
-   "count": 28,
+   "count": 29,
    "flag": "🇵🇱",
    "name": "Polski"
   },
   {
    "code": "uk",
-   "count": 28,
+   "count": 29,
    "flag": "🇺🇦",
    "name": "Українська"
   },
   {
    "code": "en",
-   "count": 27,
+   "count": 28,
    "flag": "🇬🇧",
    "name": "English"
   },
   {
    "code": "fr",
-   "count": 24,
+   "count": 25,
    "flag": "🇫🇷",
    "name": "Français"
   },
   {
    "code": "de",
-   "count": 22,
+   "count": 23,
    "flag": "🇩🇪",
    "name": "Deutsch"
   },
@@ -43,7 +43,7 @@
  "topics": [
   {
    "name": "Wrocław",
-   "count": 20,
+   "count": 21,
    "names": {
     "pl": "Wrocław",
     "uk": "Вроцлав",
@@ -75,6 +75,17 @@
    }
   },
   {
+   "name": "Traditions & holidays",
+   "count": 6,
+   "names": {
+    "pl": "Tradycje i święta",
+    "uk": "Традиції та свята",
+    "de": "Traditionen & Feiertage",
+    "fr": "Traditions et fêtes",
+    "en": "Traditions & holidays"
+   }
+  },
+  {
    "name": "Sightseeing & culture",
    "count": 6,
    "names": {
@@ -83,17 +94,6 @@
     "de": "Sehenswürdigkeiten & Kultur",
     "fr": "Visites et culture",
     "en": "Sightseeing & culture"
-   }
-  },
-  {
-   "name": "Traditions & holidays",
-   "count": 5,
-   "names": {
-    "pl": "Tradycje i święta",
-    "uk": "Традиції та свята",
-    "de": "Traditionen & Feiertage",
-    "fr": "Traditions et fêtes",
-    "en": "Traditions & holidays"
    }
   },
   {
@@ -119,6 +119,17 @@
    }
   },
   {
+   "name": "Transport",
+   "count": 3,
+   "names": {
+    "pl": "Transport",
+    "uk": "Транспорт",
+    "de": "Verkehr",
+    "fr": "Transports",
+    "en": "Transport"
+   }
+  },
+  {
    "name": "Formalities",
    "count": 3,
    "names": {
@@ -130,19 +141,15 @@
    }
   },
   {
-   "name": "Transport",
+   "name": "About the channel",
    "count": 2,
    "names": {
-    "pl": "Transport",
-    "uk": "Транспорт",
-    "de": "Verkehr",
-    "fr": "Transports",
-    "en": "Transport"
+    "pl": "O kanale",
+    "uk": "Про канал",
+    "de": "Über den Kanal",
+    "fr": "À propos de la chaîne",
+    "en": "About the channel"
    }
-  },
-  {
-   "name": "",
-   "count": 1
   },
   {
    "name": "Health",
@@ -164,17 +171,6 @@
     "de": "Polnische Sprache",
     "fr": "Langue polonaise",
     "en": "Polish language"
-   }
-  },
-  {
-   "name": "About the channel",
-   "count": 1,
-   "names": {
-    "pl": "O kanale",
-    "uk": "Про канал",
-    "de": "Über den Kanal",
-    "fr": "À propos de la chaîne",
-    "en": "About the channel"
    }
   }
  ],
