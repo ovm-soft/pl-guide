@@ -30,7 +30,7 @@ export function createMasonry(host, { base, t, langInfo, onSelect }) {
     const ratio = v.th ? v.r : p.r;
     const media = th
       ? el("span", { class: "media", style: `aspect-ratio: 1 / ${ratio || 1}` }, el("img", { src: base + th, alt: "", loading: "lazy", decoding: "async" }), p.m === "v" ? el("i", { class: "badge play", text: "▶" }) : p.m === "c" ? el("i", { class: "badge multi", text: "❐" }) : null)
-      : el("span", { class: "snippet", text: trunc(v.x || v.t, 190) }); // text post: the excerpt is the card
+      : el("span", { class: "snippet", text: v.x || v.t }); // text post: the excerpt is the card
     const meta = el(
       "span",
       { class: "meta" },

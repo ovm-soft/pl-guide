@@ -21,9 +21,6 @@ export function createPanel(host, { base, t, langInfo }) {
     host.replaceChildren();
     const v = p.V.find((x) => x.l === lang) || p.V[0];
     const th = v.th || p.th;
-    // the excerpt starts with the title: show only what comes after it
-    const lead = v.t.replace(/…$/, "");
-    const rest = v.x.startsWith(lead) ? v.x.slice(lead.length).replace(/^[\s…]+/, "") : v.x;
     const detailsUrl = `${base}post/${p.id}/${v === p.V[0] ? "" : v.l + "/"}`;
 
     const close = el("button", { type: "button", class: "close", "aria-label": t("close"), onclick: hide, text: "×" });
@@ -39,7 +36,7 @@ export function createPanel(host, { base, t, langInfo }) {
         el("h2", { text: v.t }),
         // categories as coloured tags, like on the cards
         el("div", { class: "tags" }, (p.c.length ? p.c : [OTHER]).map((c) => el("span", { class: "tag" }, el("i", { class: "dot", style: `background:${colorFor(c)}` }), c === OTHER ? t("other") : topicLabel(c)))),
-        rest && rest !== v.t ? el("p", { class: "excerpt", text: v.x.length > v.t.length && v.x.startsWith(lead) ? "…" + rest : rest }) : null,
+        v.x ? el("p", { class: "excerpt", text: v.x }) : null, // the excerpt from the very beginning of the text
         langs,
         el("div", { class: "actions" }, el("a", { class: "btn primary", href: v.u, target: "_blank", rel: "noopener", text: t(v.mo ? "readMore" : "openThreads") }), el("a", { class: "btn", href: detailsUrl, text: t("details") }))
       )

@@ -1,6 +1,6 @@
 {
  "username": "pl.guide",
- "generatedAt": "2026-12-07T12:32:10.593Z",
+ "generatedAt": "2026-12-07T12:36:23.692Z",
  "total": 33,
  "languages": [
   {
@@ -43,7 +43,7 @@
  "topics": [
   {
    "name": "Wrocław",
-   "count": 21,
+   "count": 20,
    "names": {
     "pl": "Wrocław",
     "uk": "Вроцлав",
@@ -75,17 +75,6 @@
    }
   },
   {
-   "name": "Traditions & holidays",
-   "count": 6,
-   "names": {
-    "pl": "Tradycje i święta",
-    "uk": "Традиції та свята",
-    "de": "Traditionen & Feiertage",
-    "fr": "Traditions et fêtes",
-    "en": "Traditions & holidays"
-   }
-  },
-  {
    "name": "Sightseeing & culture",
    "count": 6,
    "names": {
@@ -94,6 +83,17 @@
     "de": "Sehenswürdigkeiten & Kultur",
     "fr": "Visites et culture",
     "en": "Sightseeing & culture"
+   }
+  },
+  {
+   "name": "Traditions & holidays",
+   "count": 5,
+   "names": {
+    "pl": "Tradycje i święta",
+    "uk": "Традиції та свята",
+    "de": "Traditionen & Feiertage",
+    "fr": "Traditions et fêtes",
+    "en": "Traditions & holidays"
    }
   },
   {
@@ -119,17 +119,6 @@
    }
   },
   {
-   "name": "Transport",
-   "count": 3,
-   "names": {
-    "pl": "Transport",
-    "uk": "Транспорт",
-    "de": "Verkehr",
-    "fr": "Transports",
-    "en": "Transport"
-   }
-  },
-  {
    "name": "Formalities",
    "count": 3,
    "names": {
@@ -141,14 +130,18 @@
    }
   },
   {
-   "name": "About the channel",
+   "name": "",
+   "count": 2
+  },
+  {
+   "name": "Transport",
    "count": 2,
    "names": {
-    "pl": "O kanale",
-    "uk": "Про канал",
-    "de": "Über den Kanal",
-    "fr": "À propos de la chaîne",
-    "en": "About the channel"
+    "pl": "Transport",
+    "uk": "Транспорт",
+    "de": "Verkehr",
+    "fr": "Transports",
+    "en": "Transport"
    }
   },
   {
@@ -171,6 +164,17 @@
     "de": "Polnische Sprache",
     "fr": "Langue polonaise",
     "en": "Polish language"
+   }
+  },
+  {
+   "name": "About the channel",
+   "count": 1,
+   "names": {
+    "pl": "O kanale",
+    "uk": "Про канал",
+    "de": "Über den Kanal",
+    "fr": "À propos de la chaîne",
+    "en": "About the channel"
    }
   }
  ],
