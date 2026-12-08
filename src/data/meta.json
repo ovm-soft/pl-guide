@@ -1,35 +1,35 @@
 {
  "username": "pl.guide",
- "generatedAt": "2026-12-07T12:39:53.950Z",
- "total": 33,
+ "generatedAt": "2026-12-08T21:23:49.421Z",
+ "total": 34,
  "languages": [
   {
    "code": "pl",
-   "count": 29,
+   "count": 30,
    "flag": "🇵🇱",
    "name": "Polski"
   },
   {
    "code": "uk",
-   "count": 29,
+   "count": 30,
    "flag": "🇺🇦",
    "name": "Українська"
   },
   {
    "code": "en",
-   "count": 28,
+   "count": 29,
    "flag": "🇬🇧",
    "name": "English"
   },
   {
    "code": "fr",
-   "count": 25,
+   "count": 26,
    "flag": "🇫🇷",
    "name": "Français"
   },
   {
    "code": "de",
-   "count": 23,
+   "count": 24,
    "flag": "🇩🇪",
    "name": "Deutsch"
   },
@@ -43,7 +43,7 @@
  "topics": [
   {
    "name": "Wrocław",
-   "count": 21,
+   "count": 22,
    "names": {
     "pl": "Wrocław",
     "uk": "Вроцлав",
@@ -97,6 +97,17 @@
    }
   },
   {
+   "name": "Everyday life",
+   "count": 5,
+   "names": {
+    "pl": "Życie codzienne",
+    "uk": "Повсякденне життя",
+    "de": "Alltag",
+    "fr": "Vie quotidienne",
+    "en": "Everyday life"
+   }
+  },
+  {
    "name": "Food & drink",
    "count": 4,
    "names": {
@@ -105,17 +116,6 @@
     "de": "Essen & Trinken",
     "fr": "Cuisine",
     "en": "Food & drink"
-   }
-  },
-  {
-   "name": "Everyday life",
-   "count": 4,
-   "names": {
-    "pl": "Życie codzienne",
-    "uk": "Повсякденне життя",
-    "de": "Alltag",
-    "fr": "Vie quotidienne",
-    "en": "Everyday life"
    }
   },
   {
@@ -149,6 +149,17 @@
     "de": "Über den Kanal",
     "fr": "À propos de la chaîne",
     "en": "About the channel"
+   }
+  },
+  {
+   "name": "Utilities",
+   "count": 1,
+   "names": {
+    "pl": "Media",
+    "uk": "Комунальні послуги",
+    "de": "Nebenkosten",
+    "fr": "Charges",
+    "en": "Utilities"
    }
   },
   {

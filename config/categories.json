@@ -61,7 +61,11 @@
       "DgNwKAUDrw2",
       "DgIbzoDjgiP",
       "Dfs9CF-gvox",
-      "Dfm98UyDrfC"
+      "Dfm98UyDrfC",
+      "DgsVWACDit2"
+    ],
+    "Utilities": [
+      "DgsVWACDit2"
     ],
     "Polish language": [
       "Dfs9CF-gvox"
@@ -91,7 +95,8 @@
       "DfaWJctjn48",
       "DfX4UXgjhJi",
       "DfVCy9yDu32",
-      "DgpaoPPiNgY"
+      "DgpaoPPiNgY",
+      "DgsVWACDit2"
     ],
     "Poland": [
       "DgiRdPiCCYm",
@@ -161,6 +166,13 @@
       "de": "Alltag",
       "fr": "Vie quotidienne",
       "en": "Everyday life"
+    },
+    "Utilities": {
+      "pl": "Media",
+      "uk": "Комунальні послуги",
+      "de": "Nebenkosten",
+      "fr": "Charges",
+      "en": "Utilities"
     },
     "Polish language": {
       "pl": "Język polski",
