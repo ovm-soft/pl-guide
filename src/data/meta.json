@@ -1,35 +1,35 @@
 {
  "username": "pl.guide",
- "generatedAt": "2026-12-08T21:23:49.421Z",
- "total": 34,
+ "generatedAt": "2026-12-11T20:24:32.801Z",
+ "total": 35,
  "languages": [
   {
    "code": "pl",
-   "count": 30,
+   "count": 31,
    "flag": "🇵🇱",
    "name": "Polski"
   },
   {
    "code": "uk",
-   "count": 30,
+   "count": 31,
    "flag": "🇺🇦",
    "name": "Українська"
   },
   {
    "code": "en",
-   "count": 29,
+   "count": 30,
    "flag": "🇬🇧",
    "name": "English"
   },
   {
    "code": "fr",
-   "count": 26,
+   "count": 27,
    "flag": "🇫🇷",
    "name": "Français"
   },
   {
    "code": "de",
-   "count": 24,
+   "count": 25,
    "flag": "🇩🇪",
    "name": "Deutsch"
   },
@@ -65,7 +65,7 @@
   },
   {
    "name": "Poland",
-   "count": 8,
+   "count": 9,
    "names": {
     "pl": "Polska",
     "uk": "Польща",
@@ -141,6 +141,17 @@
    }
   },
   {
+   "name": "Health",
+   "count": 2,
+   "names": {
+    "pl": "Zdrowie",
+    "uk": "Здоров'я",
+    "de": "Gesundheit",
+    "fr": "Santé",
+    "en": "Health"
+   }
+  },
+  {
    "name": "About the channel",
    "count": 2,
    "names": {
@@ -160,17 +171,6 @@
     "de": "Nebenkosten",
     "fr": "Charges",
     "en": "Utilities"
-   }
-  },
-  {
-   "name": "Health",
-   "count": 1,
-   "names": {
-    "pl": "Zdrowie",
-    "uk": "Здоров'я",
-    "de": "Gesundheit",
-    "fr": "Santé",
-    "en": "Health"
    }
   },
   {
