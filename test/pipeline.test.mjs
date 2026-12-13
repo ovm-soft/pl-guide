@@ -109,6 +109,9 @@ before(async () => {
   seed();
   root = await mkdtemp(join(tmpdir(), "threads-map-test-"));
   await cp(join(PROJECT, "config"), join(root, "config"), { recursive: true });
+  // most tests look at whole texts: the excerpt test below sets the percentage itself
+  const siteFile = join(root, "config", "site.json");
+  await writeFile(siteFile, JSON.stringify({ ...JSON.parse(await readFile(siteFile, "utf8")), excerptPercent: 100 }));
 });
 
 after(async () => {
@@ -287,23 +290,22 @@ test("fetch:new only adds what is new", async () => {
 test("only excerpts are published: long texts are cut, the full text appears in no file under src/data", async () => {
   const cfg = join(root, "config", "site.json");
   const before = await readFile(cfg, "utf8");
-  await writeFile(cfg, JSON.stringify({ ...JSON.parse(before), excerptChars: 25 }));
+  await writeFile(cfg, JSON.stringify({ ...JSON.parse(before), excerptPercent: 50 }));
   const r = await node("build-data.mjs");
   await writeFile(cfg, before);
   assert.equal(r.code, 0, r.out);
   const out = await json("src/data/posts.json");
   const p1 = out.find((p) => p.id === "p1");
   const en = p1.versions.find((v) => v.lang === "en");
-  assert.ok(en.text.length <= 26 && en.text.endsWith("…"), en.text);
+  assert.ok(en.text.length <= 36 && en.text.endsWith("…"), en.text); // first half of 65 characters
   assert.equal(p1.more, true);
-  assert.equal(out.find((p) => p.id === "p3").more, false); // short enough: nothing cut
   for (const file of ["posts.json", "index.json", "meta.json"]) {
     const raw = await readFile(join(root, "src", "data", file), "utf8");
     assert.ok(!raw.includes("beyond the cut"), file + " contains a full text");
   }
   const index = await json("src/data/index.json");
   assert.equal(index.find((p) => p.id === "p1").mo, true);
-  assert.ok(index.every((p) => p.V.every((v) => v.x.length <= 26)));
+  assert.ok(index.every((p) => p.V.every((v) => v.x.length <= 120)));
   await node("build-data.mjs"); // normal config again
 });
 
