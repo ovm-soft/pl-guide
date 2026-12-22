@@ -1,35 +1,35 @@
 {
  "username": "pl.guide",
- "generatedAt": "2026-12-13T23:18:09.575Z",
- "total": 35,
+ "generatedAt": "2026-12-22T13:24:46.285Z",
+ "total": 38,
  "languages": [
   {
    "code": "pl",
-   "count": 31,
+   "count": 34,
    "flag": "🇵🇱",
    "name": "Polski"
   },
   {
    "code": "uk",
-   "count": 31,
+   "count": 34,
    "flag": "🇺🇦",
    "name": "Українська"
   },
   {
    "code": "en",
-   "count": 30,
+   "count": 33,
    "flag": "🇬🇧",
    "name": "English"
   },
   {
    "code": "fr",
-   "count": 27,
+   "count": 30,
    "flag": "🇫🇷",
    "name": "Français"
   },
   {
    "code": "de",
-   "count": 25,
+   "count": 28,
    "flag": "🇩🇪",
    "name": "Deutsch"
   },
@@ -43,13 +43,24 @@
  "topics": [
   {
    "name": "Wrocław",
-   "count": 22,
+   "count": 24,
    "names": {
     "pl": "Wrocław",
     "uk": "Вроцлав",
     "de": "Breslau",
     "fr": "Wrocław",
     "en": "Wrocław"
+   }
+  },
+  {
+   "name": "Poland",
+   "count": 11,
+   "names": {
+    "pl": "Polska",
+    "uk": "Польща",
+    "de": "Polen",
+    "fr": "Pologne",
+    "en": "Poland"
    }
   },
   {
@@ -64,14 +75,25 @@
    }
   },
   {
-   "name": "Poland",
-   "count": 9,
+   "name": "Sightseeing & culture",
+   "count": 7,
    "names": {
-    "pl": "Polska",
-    "uk": "Польща",
-    "de": "Polen",
-    "fr": "Pologne",
-    "en": "Poland"
+    "pl": "Zwiedzanie i kultura",
+    "uk": "Відвідини та культура",
+    "de": "Sehenswürdigkeiten & Kultur",
+    "fr": "Visites et culture",
+    "en": "Sightseeing & culture"
+   }
+  },
+  {
+   "name": "Everyday life",
+   "count": 7,
+   "names": {
+    "pl": "Życie codzienne",
+    "uk": "Повсякденне життя",
+    "de": "Alltag",
+    "fr": "Vie quotidienne",
+    "en": "Everyday life"
    }
   },
   {
@@ -86,25 +108,14 @@
    }
   },
   {
-   "name": "Sightseeing & culture",
-   "count": 6,
+   "name": "Health",
+   "count": 4,
    "names": {
-    "pl": "Zwiedzanie i kultura",
-    "uk": "Відвідини та культура",
-    "de": "Sehenswürdigkeiten & Kultur",
-    "fr": "Visites et culture",
-    "en": "Sightseeing & culture"
-   }
-  },
-  {
-   "name": "Everyday life",
-   "count": 5,
-   "names": {
-    "pl": "Życie codzienne",
-    "uk": "Повсякденне життя",
-    "de": "Alltag",
-    "fr": "Vie quotidienne",
-    "en": "Everyday life"
+    "pl": "Zdrowie",
+    "uk": "Здоров'я",
+    "de": "Gesundheit",
+    "fr": "Santé",
+    "en": "Health"
    }
   },
   {
@@ -138,17 +149,6 @@
     "de": "Behörden & Formalitäten",
     "fr": "Démarches administratives",
     "en": "Formalities"
-   }
-  },
-  {
-   "name": "Health",
-   "count": 2,
-   "names": {
-    "pl": "Zdrowie",
-    "uk": "Здоров'я",
-    "de": "Gesundheit",
-    "fr": "Santé",
-    "en": "Health"
    }
   },
   {
